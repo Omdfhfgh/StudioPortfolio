@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
   const safe = (value: string) => value.replace(/[\r\n\u0000-\u001f\u007f]+/g, ' ').trim();
   try {
     const result = await resend.emails.send({
-      from, to, replyTo: safe(contact.email), subject: `[Studio enquiry] ${safe(contact.subject).slice(0, 150)}`,
+      from, to, replyTo: safe(contact.email), subject: `[Kodar enquiry] ${safe(contact.subject).slice(0, 150)}`,
       text: [`Language: ${locale}`, `Name: ${safe(contact.name)}`, `Email: ${safe(contact.email)}`, `Project type: ${contact.type}`, '', safe(contact.message)].join('\n'),
     });
     if (result.error) return reply(locale, 'failed', 502);
