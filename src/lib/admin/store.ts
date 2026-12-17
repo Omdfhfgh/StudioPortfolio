@@ -1,23 +1,38 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { projectSchema, projects as seed, type Project } from '@/content/projects';
+import { githubConfigured, githubRawUrl, githubReadText, githubWrite, missingGithubEnv } from '@/lib/admin/github';
 
 const file = path.join(process.cwd(), 'data', 'projects.json');
+const repoPath = 'data/projects.json';
 
 export type StorageMode = 'local' | 'github';
 
 /**
  * Where admin-managed projects are kept.
- * `local` writes data/projects.json on the machine running the server (fine for development
- * and for a self-hosted Node deployment with a writable disk). `github` is the production path:
+ * `local` writes data/projects.json on the machine running the server (development, or a
+ * self-hosted Node deployment with a writable disk). `github` is the production path on Vercel:
  * it commits the same JSON file and the uploaded images to the repository through the GitHub API.
  */
 export function storageMode(): StorageMode {
   return process.env.ADMIN_STORAGE === 'github' ? 'github' : 'local';
 }
 
+/** True when the configured storage can actually save. Surfaced in the admin UI. */
+export function storageReady(): { ok: boolean; message?: string } {
+  if (storageMode() === 'local') return { ok: true };
+  if (githubConfigured()) return { ok: true };
+  const missing = missingGithubEnv();
+  return { ok: false, message: `Saving is switched off: project storage is set to GitHub but ${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} not set. Add ${missing.join(' and ')} to the environment (Contents read and write on the repository) and reload this page. Nothing you save now would be kept.` };
+}
+
 export async function readStored(): Promise<Project[]> {
   try {
+    if (storageMode() === 'github') {
+      const raw = await githubReadText(repoPath);
+      if (!raw) return [];
+      return projectSchema.array().parse(JSON.parse(raw));
+    }
     const raw = await fs.readFile(file, 'utf8');
     return projectSchema.array().parse(JSON.parse(raw));
   } catch {
@@ -36,25 +51,31 @@ export async function getProjectBySlug(slug: string): Promise<Project | undefine
   return all.find((project) => project.slug === slug);
 }
 
-async function writeStored(projects: Project[]) {
+async function writeStored(projects: Project[], message: string) {
+  const body = `${JSON.stringify(projects, null, 2)}\n`;
+  if (storageMode() === 'github') {
+    await githubWrite(repoPath, body, message);
+    return;
+  }
   await fs.mkdir(path.dirname(file), { recursive: true });
-  await fs.writeFile(file, `${JSON.stringify(projects, null, 2)}\n`, 'utf8');
+  await fs.writeFile(file, body, 'utf8');
 }
 
 export async function upsertProject(project: Project) {
   const stored = await readStored();
   const index = stored.findIndex((item) => item.id === project.id);
-  if (index >= 0) stored[index] = project;
-  else stored.push(project);
-  await writeStored(projects__dedupe(stored));
+  const isNew = index < 0;
+  if (isNew) stored.push(project);
+  else stored[index] = project;
+  await writeStored(dedupe(stored), `admin: ${isNew ? 'add' : 'update'} project ${project.slug}`);
 }
 
 export async function deleteProject(id: string) {
   const stored = await readStored();
-  await writeStored(stored.filter((project) => project.id !== id));
+  await writeStored(stored.filter((project) => project.id !== id), `admin: remove project ${id}`);
 }
 
-function projects__dedupe(items: Project[]) {
+function dedupe(items: Project[]) {
   const seen = new Set<string>();
   return items.filter((item) => {
     if (seen.has(item.id)) return false;
@@ -68,6 +89,10 @@ export async function saveUpload(file: File, slug: string): Promise<string> {
   const extension = (file.name.split('.').pop() || 'webp').toLowerCase().replace(/[^a-z0-9]/g, '');
   const safeSlug = slug.replace(/[^a-z0-9-]/g, '') || 'project';
   const name = `${safeSlug}-${Date.now().toString(36)}.${extension}`;
+  if (storageMode() === 'github') {
+    await githubWrite(`public/uploads/${name}`, bytes, `admin: upload ${name}`);
+    return githubRawUrl(`public/uploads/${name}`);
+  }
   const dir = path.join(process.cwd(), 'public', 'uploads');
   await fs.mkdir(dir, { recursive: true });
   await fs.writeFile(path.join(dir, name), bytes);

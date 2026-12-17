@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin/auth';
-import { listProjects, storageMode } from '@/lib/admin/store';
+import { listProjects, storageMode, storageReady } from '@/lib/admin/store';
 import { signOutAction, deleteProjectAction } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +10,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const { saved, deleted, error } = await searchParams;
   const projects = await listProjects();
   const mode = storageMode();
+  const storage = storageReady();
   return <main className="admin-shell">
     <header className="admin-top">
       <div className="admin-brand">
@@ -30,6 +31,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
 
     {saved && <p className="admin-note">Saved. The site updates immediately.</p>}
     {deleted && <p className="admin-note">Deleted.</p>}
+    {!storage.ok && <p className="admin-error" role="alert">{storage.message}</p>}
     {error && <p className="admin-error">Something was rejected: {error}</p>}
     {mode === 'local' && <p className="admin-note admin-note--warn">Local storage: uploads land in public/uploads and entries in data/projects.json on this machine only. A deployed serverless host needs the GitHub storage mode (see the storage proposal).</p>}
 

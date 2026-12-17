@@ -5,7 +5,7 @@ export const categories = ['web', 'mobile', 'desktop', 'design', 'product'] as c
 const translated = z.object({ en: z.string().min(1), ar: z.string().min(1) });
 const translatedList = z.object({ en: z.array(z.string()).min(1), ar: z.array(z.string()).min(1) });
 const safeUrl = z.url().refine((value) => value.startsWith('https://'), 'Use HTTPS URLs');
-const imagePath = z.string().regex(/^\/(projects|uploads)\//, 'Use an image under /projects/ or /uploads/');
+const imagePath = z.string().refine((value) => /^\/(projects|uploads)\//.test(value) || /^https:\/\/raw\.githubusercontent\.com\//.test(value), 'Use an image under /projects/, /uploads/, or a repository raw URL');
 export const projectSchema = z.object({
   id: z.string(), slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   title: translated, description: translated, category: z.enum(categories),

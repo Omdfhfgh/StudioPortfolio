@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { endSession, startSession, verifyPassword } from '@/lib/admin/auth';
-import { deleteProject, saveUpload, storageMode, upsertProject } from '@/lib/admin/store';
+import { deleteProject, saveUpload, storageReady, upsertProject } from '@/lib/admin/store';
 import { categories, projectSchema } from '@/content/projects';
 
 const lines = (value: string) => value.split('\n').map((line) => line.trim()).filter(Boolean);
@@ -27,11 +27,13 @@ export async function saveProjectAction(formData: FormData) {
   const category = String(formData.get('category') || 'web');
   if (!categories.includes(category as (typeof categories)[number])) redirect('/admin?error=category');
 
+  if (!storageReady().ok) redirect(`/admin/projects/${id}?error=storage`);
+
   const coverFile = formData.get('cover');
   let cover = String(formData.get('coverPath') || '');
   if (coverFile instanceof File && coverFile.size > 0) {
     if (coverFile.size > 4_000_000) redirect(`/admin/projects/${id}?error=size`);
-    if (storageMode() === 'local') cover = await saveUpload(coverFile, slug);
+    cover = await saveUpload(coverFile, slug);
   }
   if (!cover) cover = '/projects/forma-cover.webp';
 
@@ -44,7 +46,7 @@ export async function saveProjectAction(formData: FormData) {
   const resolvedGallery: { src: string; alt: { en: string; ar: string } }[] = [];
   for (const [index, item] of gallery.entries()) {
     let src = item.existing;
-    if (item.file instanceof File && item.file.size > 0 && storageMode() === 'local') src = await saveUpload(item.file, slug);
+    if (item.file instanceof File && item.file.size > 0) src = await saveUpload(item.file, slug);
     if (!src) continue;
     resolvedGallery.push({ src, alt: { en: `${slug} image ${index + 1}`, ar: `صورة ${index + 1}` } });
   }
@@ -77,14 +79,24 @@ export async function saveProjectAction(formData: FormData) {
     const first = parsed.error.issues[0];
     redirect(`/admin/projects/${id || 'new'}?error=${encodeURIComponent(`${first.path.join('.')}: ${first.message}`)}`);
   }
-  await upsertProject(parsed.data);
+  try {
+    await upsertProject(parsed.data);
+  } catch (cause) {
+    const reason = cause instanceof Error ? cause.message : 'unknown error';
+    redirect(`/admin/projects/${id || 'new'}?error=${encodeURIComponent(reason.slice(0, 240))}`);
+  }
   revalidatePath('/', 'layout');
   redirect('/admin?saved=1');
 }
 
 export async function deleteProjectAction(formData: FormData) {
   const id = String(formData.get('id') || '');
-  if (id) await deleteProject(id);
+  if (id) {
+    try { await deleteProject(id); } catch (cause) {
+      const reason = cause instanceof Error ? cause.message : 'unknown error';
+      redirect(`/admin?error=${encodeURIComponent(reason.slice(0, 240))}`);
+    }
+  }
   revalidatePath('/', 'layout');
   redirect('/admin?deleted=1');
 }

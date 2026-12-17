@@ -50,7 +50,31 @@ Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS origin. Keep `NEXT_PUBLIC_SITE_IND
 
 ## Brand asset
 
-The primary path is `public/brand/official-logo.svg`, used in the navigation, footer, icon route, and structured metadata. The original attachment was not available as a local binary, so this file is a provisional vector reconstruction of the supplied visual. Replace it with the original SVG when available. Also update `public/favicon.svg` and the branding in `public/images/share.svg`, then regenerate `share.png` with `npm run assets`. Use `NEXT_PUBLIC_BRAND_LOGO` for a different header/footer asset path.
+The mark lives in `public/brand/kodar-mark.svg` (hexagon, braces, gold dot). It is used in the header, the favicon (`public/favicon.svg`, `public/icons/*`), the icon route and the share card. Regenerate the raster sizes and the share image with `npm run brand` after changing the SVG.
+
+Display type is Alexandria, body type is Almarai, both self-hosted through `@fontsource` and imported in `src/styles/globals.css`. Arabic is the primary reading direction; the Latin fallbacks are set in the same file.
+
+The site ships dark by default and carries a light theme built on the paper palette. The choice is stored in the `kodar-theme` cookie and applied on the server, so it survives reloads and never flashes the wrong theme. Do not hard-code colours in components; use the tokens in `:root` and `[data-theme='light']`.
+
+## Admin
+
+`/admin` edits the project list and uploads images. Sign in with `ADMIN_PASSWORD`; the session cookie is signed with `ADMIN_SESSION_SECRET`.
+
+Storage is chosen with `ADMIN_STORAGE`:
+
+- `local` writes `data/projects.json` and `public/uploads/` on the machine running the server. Use it in development, or on a host with a persistent disk.
+- `github` commits `data/projects.json` and each uploaded image to the repository through the GitHub API. Use it on Vercel, where the filesystem is read-only and disposable.
+
+For `github` mode create a fine-grained personal access token at <https://github.com/settings/personal-access-tokens>, limit it to this one repository, and give it **Contents: Read and write**. Nothing else is needed. Set:
+
+```
+ADMIN_STORAGE=github
+GITHUB_TOKEN=github_pat_...
+GITHUB_REPO=Omdfhfgh/StudioPortfolio
+GITHUB_BRANCH=main
+```
+
+If the token or repository is missing, the admin dashboard says so and refuses to save instead of losing the change. Uploaded images are served from the repository's raw URL, so a new image appears immediately, without waiting for a redeploy.
 
 ## Routes
 
