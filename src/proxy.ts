@@ -1,5 +1,5 @@
 import createMiddleware from 'next-intl/middleware';
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { routing } from '@/i18n/routing';
 
 const handleI18nRouting = createMiddleware(routing);
@@ -19,6 +19,12 @@ const csp = [
 ].join('; ');
 
 export default function proxy(request: NextRequest) {
+  // The admin area is not localized and is guarded by its own layout.
+  if (request.nextUrl.pathname.startsWith('/admin')) {
+    const response = NextResponse.next();
+    response.headers.set('Content-Security-Policy', csp);
+    return response;
+  }
   const response = handleI18nRouting(request);
   response.headers.set('Content-Security-Policy', csp);
   return response;

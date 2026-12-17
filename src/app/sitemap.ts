@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { site } from '@/config/site';
-import { projects } from '@/content/projects';
+import { listProjects } from '@/lib/admin/store';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const projects = await listProjects();
   if (!site.indexable) return [];
   const routes = ['', '/work', '/services', '/about', '/contact', '/privacy'];
   const localized = routes.flatMap((route) => ['en', 'ar'].map((locale) => ({

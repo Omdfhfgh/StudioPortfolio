@@ -1,18 +1,15 @@
-import { ArrowUpRight, Mail } from 'lucide-react';
+import { ArrowUpRight, Briefcase, Code2, Mail, MessageCircle, Phone } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { site, type Locale } from '@/config/site';
+import { channels, type ChannelIcon } from '@/content/contact';
 import { Logo } from '@/components/brand/Logo';
+
+const icons: Record<ChannelIcon, typeof Mail> = { mail: Mail, phone: Phone, whatsapp: MessageCircle, github: Code2, linkedin: Briefcase };
 
 export async function Footer({ locale }: { locale: Locale }) {
   const t = await getTranslations('footer');
   const year = new Date().getFullYear();
-  const links = [
-    site.email ? { href: `mailto:${site.email}`, label: 'Email', icon: Mail } : undefined,
-    site.github ? { href: site.github, label: 'GitHub', icon: ArrowUpRight } : undefined,
-    site.linkedin ? { href: site.linkedin, label: 'LinkedIn', icon: ArrowUpRight } : undefined,
-    site.whatsapp ? { href: site.whatsapp, label: 'WhatsApp', icon: ArrowUpRight } : undefined,
-  ].filter((link): link is NonNullable<typeof link> => Boolean(link));
   const navLinks = [
     ['/work', locale === 'ar' ? 'أعمالنا' : 'Work'],
     ['/services', locale === 'ar' ? 'خدماتنا' : 'Services'],
@@ -22,7 +19,7 @@ export async function Footer({ locale }: { locale: Locale }) {
   return <footer className="footer" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
     <div className="footer__main shell">
       <div className="footer__brand">
-        <Link href="/" aria-label="Studio — home"><Logo locale={locale} /></Link>
+        <Link href="/" aria-label={`${site.name[locale]} — ${locale === 'ar' ? 'الرئيسية' : 'home'}`}><Logo locale={locale} /></Link>
         <p lang={locale}>{t('description')}</p>
         <span className="footer__location">{t('location')}</span>
       </div>
@@ -34,10 +31,15 @@ export async function Footer({ locale }: { locale: Locale }) {
       </div>
       <div className="footer__connect">
         <p className="footer__label">{t('connect')}</p>
-        {links.length ? links.map((link) => {
-          const Icon = link.icon;
-          return <a href={link.href} key={link.label} target={link.href.startsWith('https:') ? '_blank' : undefined} rel={link.href.startsWith('https:') ? 'noopener noreferrer' : undefined}>{link.label}<Icon size={14} aria-hidden="true" /></a>;
-        }) : <p className="footer__pending">{locale === 'ar' ? 'قنوات التواصل المباشرة قيد التجهيز.' : 'Direct contact channels are being prepared.'}</p>}
+        <div className="footer__channels">
+          {channels.map((channel) => {
+            const Icon = icons[channel.icon];
+            return <a key={channel.id} href={channel.href} target={channel.external ? '_blank' : undefined} rel={channel.external ? 'noopener noreferrer' : undefined} dir="ltr">
+              <Icon size={14} aria-hidden="true" />
+              <span>{channel.value}</span>
+            </a>;
+          })}
+        </div>
       </div>
     </div>
     <div className="footer__bottom shell">

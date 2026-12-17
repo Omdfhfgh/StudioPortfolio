@@ -36,7 +36,7 @@ export function organizationJsonLd() {
     name: site.name.en, alternateName: site.name.ar, url: site.url,
     logo: site.logo ? new URL(site.logo, site.url).toString() : undefined,
     email: site.email, sameAs: sameAs.length ? sameAs : undefined,
-    description: 'Independent digital studio for considered design and software engineering.',
+    description: 'Kodar is an independent design and development studio building clear, useful digital products.',
   };
 }
 
