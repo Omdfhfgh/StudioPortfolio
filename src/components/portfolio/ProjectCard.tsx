@@ -11,7 +11,7 @@ export function ProjectCard({ project, locale, index = 0 }: { project: Project; 
   const categories = useTranslations('categories');
   const rtl = locale === 'ar';
   const Arrow = rtl ? ArrowUpLeft : ArrowUpRight;
-  const primary = project.gallery.at(0)!;
+  const primary = project.gallery.at(0) ?? { src: project.cover, alt: project.title };
   return <Reveal className={`project-card project-card--${index % 3}`} delay={(index % 3) * 0.055}>
     <Link href={`/work/${project.slug}`} className="project-card__link">
       <div className="project-card__image" style={{ '--project-color': project.color } as React.CSSProperties}>

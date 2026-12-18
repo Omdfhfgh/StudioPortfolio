@@ -10,7 +10,7 @@ export const projectSchema = z.object({
   id: z.string(), slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   title: translated, description: translated, category: z.enum(categories),
   cover: imagePath,
-  gallery: z.array(z.object({ src: imagePath, alt: translated })).min(2),
+  gallery: z.array(z.object({ src: imagePath, alt: translated })).min(1),
   technologies: z.array(z.string()).default([]), features: translatedList,
   overview: translated, challenge: translated, solution: z.object({ en: z.string().default(''), ar: z.string().default('') }).default({ en: '', ar: '' }), contributions: z.object({ en: z.array(z.string()).default([]), ar: z.array(z.string()).default([]) }).default({ en: [], ar: [] }),
   liveUrl: safeUrl.optional(), githubUrl: safeUrl.optional(), documentationUrl: safeUrl.optional(),

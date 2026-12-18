@@ -1,4 +1,5 @@
 import { promises as fs } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { projectSchema, projects as seed, type Project } from '@/content/projects';
 import { githubConfigured, githubRawUrl, githubReadText, githubWrite, missingGithubEnv } from '@/lib/admin/github';
@@ -117,7 +118,7 @@ export async function saveUpload(file: File, slug: string): Promise<string> {
   const bytes = Buffer.from(await file.arrayBuffer());
   const extension = (file.name.split('.').pop() || 'webp').toLowerCase().replace(/[^a-z0-9]/g, '');
   const safeSlug = slug.replace(/[^a-z0-9-]/g, '') || 'project';
-  const name = `${safeSlug}-${Date.now().toString(36)}.${extension}`;
+  const name = `${safeSlug}-${randomUUID().slice(0, 8)}.${extension}`;
   if (storageMode() === 'github') {
     await githubWrite(`public/uploads/${name}`, bytes, `admin: upload ${name}`);
     return githubRawUrl(`public/uploads/${name}`);

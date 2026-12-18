@@ -55,21 +55,17 @@ export async function saveProjectAction(formData: FormData) {
   }
   if (!cover) cover = '/projects/forma-cover.webp';
 
-  const gallery = [1, 2].map((index) => {
-    const file = formData.get(`gallery${index}`);
-    const existing = String(formData.get(`gallery${index}Path`) || '');
-    return { file, existing };
-  });
-
+  const galleryPaths = formData.getAll('galleryPath').map((value) => String(value)).filter(Boolean);
+  const galleryFiles = formData.getAll('gallery').filter((value): value is File => value instanceof File && value.size > 0);
   const resolvedGallery: { src: string; alt: { en: string; ar: string } }[] = [];
-  for (const [index, item] of gallery.entries()) {
-    let src = item.existing;
-    if (item.file instanceof File && item.file.size > 0) src = await saveUpload(item.file, slug);
-    if (!src) continue;
-    resolvedGallery.push({ src, alt: { en: `${slug} image ${index + 1}`, ar: `صورة ${index + 1}` } });
+  for (const path of galleryPaths) resolvedGallery.push({ src: path, alt: { en: `${slug} image`, ar: `صورة ${slug}` } });
+  for (const file of galleryFiles) {
+    if (file.size > 4_000_000) redirect(`/admin/projects/${id || 'new'}?error=gallery`);
+    const src = await saveUpload(file, slug);
+    resolvedGallery.push({ src, alt: { en: `${slug} image`, ar: `صورة ${slug}` } });
   }
-  if (resolvedGallery.length < 2) resolvedGallery.push({ src: cover, alt: { en: `${slug} cover`, ar: 'صورة الغلاف' } });
-  if (resolvedGallery.length < 2) resolvedGallery.push({ src: cover, alt: { en: `${slug} cover`, ar: 'صورة الغلاف' } });
+  const gallery = resolvedGallery.filter((item, index, all) => all.findIndex((other) => other.src === item.src) === index);
+  if (gallery.length === 0) gallery.push({ src: cover, alt: { en: `${slug} cover`, ar: 'صورة الغلاف' } });
 
   const candidate = {
     id,
@@ -78,7 +74,7 @@ export async function saveProjectAction(formData: FormData) {
     description: { en: String(formData.get('descriptionEn') || ''), ar: String(formData.get('descriptionAr') || '') },
     category,
     cover,
-    gallery: resolvedGallery.slice(0, 4),
+    gallery,
     technologies: list(String(formData.get('technologies') || '')),
     features: { en: lines(String(formData.get('featuresEn') || '')), ar: lines(String(formData.get('featuresAr') || '')) },
     overview: { en: String(formData.get('overviewEn') || ''), ar: String(formData.get('overviewAr') || '') },

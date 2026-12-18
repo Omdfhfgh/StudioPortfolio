@@ -4,7 +4,8 @@ import { categories } from '@/content/projects';
 import { saveProjectAction } from '@/app/(admin)/admin/actions';
 import { adminStrings, fieldLabel } from '@/lib/admin/strings';
 import type { AdminLocale } from '@/lib/admin/locale';
-import { FileField } from '@/components/admin/FileField';
+import { ImageSlot } from '@/components/admin/ImageSlot';
+import { GalleryField } from '@/components/admin/GalleryField';
 
 function Field({ label, name, value = '', textarea = false, rows = 3, required = false, hint, options }: { label: string; name: string; value?: string; textarea?: boolean; rows?: number; required?: boolean; hint?: string; options?: readonly string[] }) {
   return <div className="admin-field">
@@ -49,9 +50,10 @@ export function ProjectForm({ project, error, locale }: { project?: Project; err
     <section>
       <h2>{t.images}</h2>
       <div className="admin-row">
-        <div><FileField id="cover" name="cover" label={t.cover} choose={t.chooseImage} empty={t.noFile} /><input type="hidden" name="coverPath" value={project?.cover || ''} /></div>
-        <div><FileField id="gallery1" name="gallery1" label={t.gallery1} choose={t.chooseImage} empty={t.noFile} /><input type="hidden" name="gallery1Path" value={project?.gallery[0]?.src || ''} /></div>
-        <div><FileField id="gallery2" name="gallery2" label={t.gallery2} choose={t.chooseImage} empty={t.noFile} /><input type="hidden" name="gallery2Path" value={project?.gallery[1]?.src || ''} /></div>
+        <ImageSlot id="cover" name="cover" pathName="coverPath" label={t.cover} choose={t.chooseImage} empty={t.noFile} clearLabel={t.clearImage} initialPath={project?.cover || ''} />
+      </div>
+      <div>
+        <GalleryField label={t.gallery} add={t.addImage} clearLabel={t.clearImage} choose={t.chooseImage} empty={t.noFile} saved={project?.gallery.map((item) => item.src) || []} />
       </div>
     </section>
 

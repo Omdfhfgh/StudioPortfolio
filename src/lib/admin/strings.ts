@@ -53,6 +53,9 @@ export type AdminStrings = {
   hex: string;
   cover: string;
   chooseImage: string;
+  clearImage: string;
+  addImage: string;
+  gallery: string;
   noFile: string;
   gallery1: string;
   gallery2: string;
@@ -133,6 +136,9 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     hex: '#RRGGBB',
     cover: 'صورة الغلاف',
     chooseImage: 'اختر صورة',
+    clearImage: 'إزالة',
+    addImage: 'أضف صورة',
+    gallery: 'صور المعرض',
     noFile: 'لم يُختر ملف',
     gallery1: 'صورة المعرض الأولى',
     gallery2: 'صورة المعرض الثانية',
@@ -211,6 +217,9 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     hex: '#RRGGBB',
     cover: 'Cover image',
     chooseImage: 'Choose image',
+    clearImage: 'Clear',
+    addImage: 'Add image',
+    gallery: 'Gallery images',
     noFile: 'No file chosen',
     gallery1: 'Gallery image 1',
     gallery2: 'Gallery image 2',
