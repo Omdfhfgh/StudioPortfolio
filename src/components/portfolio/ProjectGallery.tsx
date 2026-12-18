@@ -17,25 +17,12 @@ export function ProjectGallery({ project, locale }: { project: Project; locale: 
   const reduced = useReducedMotion();
   const gallery = project.gallery;
   const [open, setOpen] = useState<number | null>(null);
-  const [paused, setPaused] = useState(false);
-  const resume = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const touchStart = useRef<number | null>(null);
 
   const image = open === null ? null : gallery[open];
   const move = (delta: number) => setOpen((current) => current === null ? null : (current + delta + gallery.length) % gallery.length);
-
-  // A touch or a drag pauses the drift, and it resumes a moment after the hand leaves.
-  function pause() {
-    if (resume.current) clearTimeout(resume.current);
-    setPaused(true);
-  }
-  function scheduleResume() {
-    if (resume.current) clearTimeout(resume.current);
-    resume.current = setTimeout(() => setPaused(false), 1200);
-  }
-  useEffect(() => () => { if (resume.current) clearTimeout(resume.current); }, []);
 
   useEffect(() => {
     if (open === null) return;
@@ -55,19 +42,15 @@ export function ProjectGallery({ project, locale }: { project: Project; locale: 
 
   const Prev = rtl ? ArrowRight : ArrowLeft;
   const Next = rtl ? ArrowLeft : ArrowRight;
-  const copies = reduced || gallery.length < 2 ? 1 : 2;
-  const duration = `${Math.max(18, gallery.length * 7)}s`;
 
   return <>
-    <div className={`project-banner${paused ? ' is-paused' : ''}`} dir={rtl ? 'rtl' : 'ltr'}
-      onMouseEnter={pause} onMouseLeave={() => setPaused(false)}
-      onTouchStart={pause} onTouchEnd={scheduleResume} onPointerDown={pause} onPointerUp={scheduleResume}>
-      <div className="project-banner__track" style={{ '--banner-duration': duration } as React.CSSProperties}>
-        {Array.from({ length: copies }, (_, copy) => gallery.map((item, position) => <figure className="project-banner__item" key={`${copy}-${item.src}`} aria-hidden={copy === 1 || undefined}>
-          <button type="button" className="project-banner__open" onClick={() => setOpen(position)} tabIndex={copy === 1 ? -1 : 0} aria-label={`${t('openImage')}: ${galleryAlt(project, position, locale)}`}>
-            <Image src={item.src} unoptimized={isRuntimeImage(item.src)} width={1440} height={900} alt={copy === 1 ? '' : galleryAlt(project, position, locale)} sizes="(max-width: 720px) 70vw, 40vw" loading={copy === 0 && position === 0 ? 'eager' : 'lazy'} priority={copy === 0 && position === 0} />
-          </button>
-        </figure>))}
+    <div className="project-gallery" dir={rtl ? 'rtl' : 'ltr'}>
+      <div className="project-gallery__row">
+      {gallery.map((item, position) => <figure className="project-gallery__item" key={item.src}>
+        <button type="button" className="project-gallery__open" onClick={() => setOpen(position)} aria-label={`${t('openImage')}: ${galleryAlt(project, position, locale)}`}>
+          <Image src={item.src} unoptimized={isRuntimeImage(item.src)} width={1440} height={900} alt={galleryAlt(project, position, locale)} sizes="(max-width: 720px) 80vw, 40vw" loading={position < 2 ? 'eager' : 'lazy'} priority={position === 0} />
+        </button>
+      </figure>)}
       </div>
     </div>
     <AnimatePresence>{image && <motion.dialog className="lightbox" dir={rtl ? 'rtl' : 'ltr'} aria-label={galleryAlt(project, open ?? 0, locale)} ref={dialog} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? undefined : { opacity: 0 }} transition={{ duration: reduced ? 0 : 0.18 }} onCancel={(event) => { event.preventDefault(); setOpen(null); }} onClick={(event) => { if (event.target === event.currentTarget) setOpen(null); }} onKeyDown={containDialogFocus}
