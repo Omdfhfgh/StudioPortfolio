@@ -37,14 +37,14 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
     {saved && <p className="admin-note">{t.saved}</p>}
     {deleted && <p className="admin-note">{t.deleted}</p>}
     {!storage.ok && <p className="admin-error" role="alert">{t.storageFailed}</p>}
-    {error && <p className="admin-error" role="alert">{t.rejected} {error === 'storage' ? '' : `— ${t.rejectedField}: ${fieldLabel(error, t)}`}</p>}
+    {error && <p className="admin-error" role="alert">{t.rejected} {error === 'storage' ? '' : error === 'cover' ? `— ${t.coverRequired}` : `— ${t.rejectedField}: ${fieldLabel(error, t)}`}</p>}
     {mode === 'local' && <p className="admin-note admin-note--warn">{t.localNote}</p>}
 
     {projects.length === 0 ? <p className="admin-note">{t.empty}</p> : <table className="admin-table">
       <thead><tr><th>{t.tableTitle}</th><th>{t.tableSlug}</th><th>{t.tableCategory}</th><th>{t.tableFlags}</th><th /></tr></thead>
       <tbody>
         {projects.map((project) => <tr key={project.id}>
-          <td><strong>{project.title.ar}</strong><br /><span className="admin-muted">{project.title.en}</span></td>
+          <td><strong>{project.title.ar}</strong>{project.draft === true && <span className="admin-draft">{t.draftBadge}</span>}<br /><span className="admin-muted">{project.title.en}</span></td>
           <td className="admin-mono">{project.slug}</td>
           <td>{project.category}</td>
           <td className="admin-muted">{[project.featured ? t.featured : '', project.sample ? t.sample : ''].filter(Boolean).join(' · ')}</td>

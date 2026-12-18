@@ -830,3 +830,44 @@ html[dir='rtl'] .case-overview__text { max-width: 56ch; line-height: 1.85; }
 .admin-gallery__empty { color: #6b6f68; font-size: 12px; border-style: dashed !important; }
 .admin-gallery__add { max-width: 320px; }
 .admin-gallery__add { justify-content: flex-start; max-width: 220px; }
+.admin-draft { display: inline-block; margin-inline-start: 8px; padding: 2px 8px; border: 1px solid #a87f45; color: #8a6432; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; }
+
+/* Case hero: the title scales with how much there is to say */
+.case-hero__title--short { font-size: clamp(44px, 6.4vw, 88px); }
+.case-hero__title--medium { font-size: clamp(34px, 4.6vw, 62px); line-height: 1.18; }
+.case-hero__title--long { font-size: clamp(28px, 3.4vw, 48px); line-height: 1.24; letter-spacing: 0; }
+html[dir='rtl'] .case-hero__title--long { font-size: clamp(28px, 3.1vw, 44px); line-height: 1.35; }
+.case-hero__title { overflow-wrap: anywhere; }
+
+/* Images keep their own proportions: nothing is cropped */
+.case-hero__image { display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--paper-deep) 82%, var(--line)); padding: clamp(10px, 1.4vw, 22px); }
+.case-hero__image img { width: auto; height: auto; aspect-ratio: auto; max-width: 100%; max-height: 74vh; object-fit: contain; }
+.gallery-item { display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--paper-deep) 82%, var(--line)); padding: clamp(8px, 1.1vw, 16px); }
+.gallery-item img, .gallery-item:first-child img { width: auto; height: auto; max-width: 100%; max-height: 70vh; aspect-ratio: auto; object-fit: contain; }
+@media (max-width: 720px) {
+  .case-hero__title--short { font-size: clamp(34px, 9vw, 46px); }
+  .case-hero__title--medium { font-size: clamp(28px, 7.4vw, 38px); }
+  .case-hero__title--long, html[dir='rtl'] .case-hero__title--long { font-size: clamp(24px, 6.4vw, 32px); line-height: 1.4; }
+  .case-hero__image img, .gallery-item img { max-height: 62vh; }
+}
+
+/* Project gallery: one image after another, natural proportions, swipeable */
+.project-gallery { display: grid; gap: 18px; }
+.project-gallery__viewport { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; background: color-mix(in srgb, var(--paper-deep) 82%, var(--line)); }
+.project-gallery__viewport::-webkit-scrollbar { display: none; }
+.project-gallery__viewport:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.project-gallery__slide { flex: 0 0 100%; display: flex; align-items: center; justify-content: center; min-height: clamp(240px, 42vh, 560px); margin: 0; padding: clamp(10px, 1.6vw, 26px); scroll-snap-align: center; }
+.project-gallery__open { display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; cursor: zoom-in; max-width: 100%; }
+.project-gallery__open img { width: auto; height: auto; max-width: 100%; max-height: 70vh; object-fit: contain; }
+.project-gallery__expand { position: absolute; opacity: 0; }
+.project-gallery__bar { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.project-gallery__arrow { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line-dark); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+.project-gallery__arrow:hover, .project-gallery__arrow:focus-visible { border-color: var(--gold); color: var(--gold); }
+.project-gallery__dots { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.project-gallery__dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: var(--line-dark); cursor: pointer; }
+.project-gallery__dots button.is-current { width: 22px; border-radius: 4px; background: var(--gold); }
+.project-gallery__count { margin: 0; color: var(--muted); font-size: 12px; letter-spacing: .06em; }
+@media (max-width: 720px) {
+  .project-gallery__open img { max-height: 58vh; }
+  .project-gallery__bar { gap: 12px; }
+}

@@ -18,7 +18,7 @@ export default async function EditProject({ params, searchParams }: { params: Pr
   const project = projects.find((item) => item.id === id);
   if (!project) notFound();
   return <main className="admin-shell">
-    <div className="admin-head"><div className="admin-head__top"><BackToList label={t.back} confirmText={t.discardConfirm} /></div><h1>{t.editProject} · {project.title[locale]}</h1></div>
+    <div className="admin-head"><div className="admin-head__top"><BackToList label={t.back} strings={{ title: t.unsavedTitle, saveDraft: t.saveDraft, leave: t.leaveWithoutSaving, stay: t.stay }} /></div><h1>{t.editProject} · {project.title[locale]}</h1></div>
     <ProjectForm project={project} error={error} locale={locale} />
   </main>;
 }

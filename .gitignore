@@ -8,3 +8,7 @@ playwright-report/
 .env
 .env*.local
 .DS_Store*.tsbuildinfo
+
+# Admin storage written while running locally or in tests
+data/
+public/uploads/

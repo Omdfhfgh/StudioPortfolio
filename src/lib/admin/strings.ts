@@ -19,6 +19,7 @@ export type AdminStrings = {
   deleted: string;
   rejected: string;
   rejectedField: string;
+  coverRequired: string;
   storageFailed: string;
   localNote: string;
   tableTitle: string;
@@ -77,6 +78,11 @@ export type AdminStrings = {
   featuredCheck: string;
   sampleCheck: string;
   save: string;
+  saveDraft: string;
+  draftBadge: string;
+  unsavedTitle: string;
+  leaveWithoutSaving: string;
+  stay: string;
   cancel: string;
   back: string;
   discardConfirm: string;
@@ -102,6 +108,7 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     deleted: 'تم الحذف.',
     rejected: 'لم يُحفظ العمل.',
     rejectedField: 'راجع هذا الحقل',
+    coverRequired: 'لازم صورة غلاف',
     storageFailed: 'تعذّر الحفظ في التخزين. لم يُفقد ما كتبته، حاول مرة أخرى.',
     localNote: 'التخزين المحلي: الصور في public/uploads والأعمال في data/projects.json على هذا الجهاز فقط. النشر على استضافة بلا قرص ثابت يحتاج وضع GitHub.',
     tableTitle: 'العنوان',
@@ -159,7 +166,12 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     seoDescriptionEn: 'وصف محرّك البحث (إنجليزي)',
     featuredCheck: 'أظهره في الصفحة الرئيسية',
     sampleCheck: 'اعتبره عملًا نموذجيًا',
-    save: 'احفظ العمل',
+    save: 'حفظ',
+    saveDraft: 'حفظ كمسودة',
+    draftBadge: 'مسودة',
+    unsavedTitle: 'لديك تغييرات لم تُحفظ',
+    leaveWithoutSaving: 'خروج بدون حفظ',
+    stay: 'البقاء في الصفحة',
     cancel: 'إلغاء',
     back: 'رجوع',
     discardConfirm: 'لديك تغييرات لم تُحفظ. هل تريد الخروج دون حفظ؟',
@@ -183,6 +195,7 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     deleted: 'Deleted.',
     rejected: 'The project was not saved.',
     rejectedField: 'Check this field',
+    coverRequired: 'A cover image is required',
     storageFailed: 'The store refused the save. Nothing you typed is lost; try again.',
     localNote: 'Local storage: uploads land in public/uploads and entries in data/projects.json on this machine only. A deployed serverless host needs the GitHub storage mode.',
     tableTitle: 'Title',
@@ -240,7 +253,12 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     seoDescriptionEn: 'SEO description (EN)',
     featuredCheck: 'Show on the home page',
     sampleCheck: 'Mark as a sample project',
-    save: 'Save project',
+    save: 'Save',
+    saveDraft: 'Save as draft',
+    draftBadge: 'Draft',
+    unsavedTitle: 'You have unsaved changes',
+    leaveWithoutSaving: 'Leave without saving',
+    stay: 'Stay on this page',
     cancel: 'Cancel',
     back: 'Back',
     discardConfirm: 'You have unsaved changes. Leave without saving?',

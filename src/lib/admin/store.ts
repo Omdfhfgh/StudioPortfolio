@@ -72,6 +72,15 @@ export async function listProjects(): Promise<Project[]> {
   return [...seed.filter((project) => !storedIds.has(project.id) && !removed.has(project.id)), ...stored.filter((project) => !removed.has(project.id))];
 }
 
+/** Everything the public site may show: drafts stay out until they are published. */
+export async function listPublishedProjects(): Promise<Project[]> {
+  return (await listProjects()).filter((project) => project.draft !== true);
+}
+
+export async function getPublishedProjectBySlug(slug: string): Promise<Project | undefined> {
+  return (await listPublishedProjects()).find((project) => project.slug === slug);
+}
+
 export async function getProjectBySlug(slug: string): Promise<Project | undefined> {
   const all = await listProjects();
   return all.find((project) => project.slug === slug);

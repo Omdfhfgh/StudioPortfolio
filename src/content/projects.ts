@@ -17,6 +17,7 @@ export const projectSchema = z.object({
   featured: z.boolean(), publishedAt: z.iso.date().optional(),
   seoTitle: translated, seoDescription: translated,
   sample: z.boolean(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  draft: z.boolean().optional(),
 });
 export type Project = z.infer<typeof projectSchema>;
 

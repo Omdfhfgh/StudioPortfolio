@@ -53,14 +53,14 @@ export async function saveProjectAction(formData: FormData) {
     if (coverFile.size > 4_000_000) redirect(`/admin/projects/${id}?error=size`);
     cover = await saveUpload(coverFile, slug);
   }
-  if (!cover) cover = '/projects/forma-cover.webp';
+  if (!cover) redirect(`/admin/projects/${postedId || 'new'}?error=cover`);
 
   const galleryPaths = formData.getAll('galleryPath').map((value) => String(value)).filter(Boolean);
   const galleryFiles = formData.getAll('gallery').filter((value): value is File => value instanceof File && value.size > 0);
   const resolvedGallery: { src: string; alt: { en: string; ar: string } }[] = [];
   for (const path of galleryPaths) resolvedGallery.push({ src: path, alt: { en: `${slug} image`, ar: `صورة ${slug}` } });
   for (const file of galleryFiles) {
-    if (file.size > 4_000_000) redirect(`/admin/projects/${id || 'new'}?error=gallery`);
+    if (file.size > 4_000_000) redirect(`/admin/projects/${postedId || 'new'}?error=gallery`);
     const src = await saveUpload(file, slug);
     resolvedGallery.push({ src, alt: { en: `${slug} image`, ar: `صورة ${slug}` } });
   }
@@ -83,6 +83,7 @@ export async function saveProjectAction(formData: FormData) {
     contributions: { en: lines(String(formData.get('contributionsEn') || '')), ar: lines(String(formData.get('contributionsAr') || '')) },
     featured: formData.get('featured') === 'on',
     sample: formData.get('sample') === 'on',
+    draft: String(formData.get('intent') || 'publish') === 'draft',
     color: String(formData.get('color') || '#E6E2D9'),
     // Nothing on the page shows these; they follow the title and the one-line description.
     seoTitle: { en: String(formData.get('seoTitleEn') || '') || String(formData.get('titleEn') || ''), ar: String(formData.get('seoTitleAr') || '') || String(formData.get('titleAr') || '') },
@@ -92,12 +93,12 @@ export async function saveProjectAction(formData: FormData) {
   const parsed = projectSchema.safeParse(candidate);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
-    redirect(`/admin/projects/${id || 'new'}?error=${encodeURIComponent(first.path.join('.'))}`);
+    redirect(`/admin/projects/${postedId || 'new'}?error=${encodeURIComponent(first.path.join('.'))}`);
   }
   try {
     await upsertProject(parsed.data);
   } catch {
-    redirect(`/admin/projects/${id || 'new'}?error=storage`);
+    redirect(`/admin/projects/${postedId || 'new'}?error=storage`);
   }
   revalidatePath('/', 'layout');
   redirect('/admin?saved=1');

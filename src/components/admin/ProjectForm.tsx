@@ -28,7 +28,7 @@ export function ProjectForm({ project, error, locale }: { project?: Project; err
   const listValue = (key: 'features', side: 'en' | 'ar') => (project ? project[key][side].join('\n') : '');
 
   return <form className="admin-form" action={saveProjectAction}>
-    {error && <p className="admin-error" role="alert">{t.rejected} {error === 'storage' ? '' : `— ${t.rejectedField}: ${fieldLabel(error, t)}`}</p>}
+    {error && <p className="admin-error" role="alert">{t.rejected} {error === 'storage' ? '' : error === 'cover' ? `— ${t.coverRequired}` : `— ${t.rejectedField}: ${fieldLabel(error, t)}`}</p>}
     <input type="hidden" name="id" value={project?.id || ''} />
 
     <section>
@@ -82,7 +82,8 @@ export function ProjectForm({ project, error, locale }: { project?: Project; err
     </section>
 
     <div className="admin-submit">
-      <button className="admin-button" type="submit">{t.save}</button>
+      <button className="admin-button" type="submit" name="intent" value="publish">{t.save}</button>
+      <button className="admin-button admin-button--quiet" type="submit" name="intent" value="draft">{t.saveDraft}</button>
       <Link className="admin-link" href="/admin">{t.cancel}</Link>
     </div>
   </form>;
