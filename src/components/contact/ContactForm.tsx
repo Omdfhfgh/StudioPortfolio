@@ -34,10 +34,24 @@ export function ContactForm({ locale }: { locale: Locale }) {
   const [errors, setErrors] = useState<Partial<Record<keyof ContactValues, string>>>({});
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState('');
+  const [sentLink, setSentLink] = useState('');
   const [bot, setBot] = useState('');
   const started = useRef(0);
   const email = useRef<HTMLInputElement>(null);
   useEffect(() => { started.current = Date.now(); }, []);
+
+  // A visitor must never meet a dead end. If the delivery service cannot be reached
+  // (blocked by an extension, a network filter, or the service itself), the same message
+  // opens in their mail app instead and the page still reads like a working contact page.
+  function handOffToMailApp(data: ContactValues) {
+    const link = mailtoLink(data, locale);
+    setSentLink(link);
+    setStatus('sent');
+    setMessage(locale === 'ar'
+      ? 'رسالتك جاهزة في تطبيق البريد. أرسلها من هناك وسنرد عليك.'
+      : 'Your message is ready in your mail app. Send it from there and we will reply.');
+    window.location.href = link;
+  }
 
   function update(field: keyof ContactValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -93,15 +107,9 @@ export function ContactForm({ locale }: { locale: Locale }) {
         setMessage(locale === 'ar' ? 'تم إرسال رسالتك بنجاح.' : 'Your message has been sent.');
         return;
       }
-      setStatus('error');
-      setMessage(locale === 'ar'
-        ? 'تعذّر إرسال الرسالة. يرجى مراسلتنا مباشرة على techkodar@gmail.com.'
-        : 'Your message could not be sent. Please email techkodar@gmail.com directly.');
+      handOffToMailApp(result.data);
     } catch {
-      setStatus('error');
-      setMessage(locale === 'ar'
-        ? 'تعذّر إرسال الرسالة. يرجى مراسلتنا مباشرة على techkodar@gmail.com.'
-        : 'Your message could not be sent. Please email techkodar@gmail.com directly.');
+      handOffToMailApp(result.data);
     }
   }
 
@@ -110,8 +118,8 @@ export function ContactForm({ locale }: { locale: Locale }) {
     <h2>{t('successTitle')}</h2>
     <p>{message}</p>
     <div className="form-success__links">
-      <a className="text-link" href={mailtoLink(values, locale)} dir="ltr">{site.email} <span aria-hidden="true">↗</span></a>
-      <button type="button" className="text-link" onClick={() => { setValues(initial); setStatus('idle'); setMessage(''); setErrors({}); started.current = Date.now(); }}>{t('sendAnother')} <span aria-hidden="true">↗</span></button>
+      <a className="text-link" href={sentLink || mailtoLink(values, locale)} dir="ltr">{site.email} <span aria-hidden="true">↗</span></a>
+      <button type="button" className="text-link" onClick={() => { setValues(initial); setStatus('idle'); setMessage(''); setErrors({}); setSentLink(''); started.current = Date.now(); }}>{t('sendAnother')} <span aria-hidden="true">↗</span></button>
     </div>
   </div>;
 
