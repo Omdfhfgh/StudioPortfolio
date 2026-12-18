@@ -77,13 +77,12 @@ export async function saveProjectAction(formData: FormData) {
   const parsed = projectSchema.safeParse(candidate);
   if (!parsed.success) {
     const first = parsed.error.issues[0];
-    redirect(`/admin/projects/${id || 'new'}?error=${encodeURIComponent(`${first.path.join('.')}: ${first.message}`)}`);
+    redirect(`/admin/projects/${id || 'new'}?error=${encodeURIComponent(first.path.join('.'))}`);
   }
   try {
     await upsertProject(parsed.data);
-  } catch (cause) {
-    const reason = cause instanceof Error ? cause.message : 'unknown error';
-    redirect(`/admin/projects/${id || 'new'}?error=${encodeURIComponent(reason.slice(0, 240))}`);
+  } catch {
+    redirect(`/admin/projects/${id || 'new'}?error=storage`);
   }
   revalidatePath('/', 'layout');
   redirect('/admin?saved=1');
@@ -92,9 +91,8 @@ export async function saveProjectAction(formData: FormData) {
 export async function deleteProjectAction(formData: FormData) {
   const id = String(formData.get('id') || '');
   if (id) {
-    try { await deleteProject(id); } catch (cause) {
-      const reason = cause instanceof Error ? cause.message : 'unknown error';
-      redirect(`/admin?error=${encodeURIComponent(reason.slice(0, 240))}`);
+    try { await deleteProject(id); } catch {
+      redirect('/admin?error=storage');
     }
   }
   revalidatePath('/', 'layout');

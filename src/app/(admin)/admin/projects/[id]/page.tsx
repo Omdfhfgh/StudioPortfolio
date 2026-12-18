@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin/auth';
+import { getAdminLocale } from '@/lib/admin/locale';
+import { adminStrings } from '@/lib/admin/strings';
 import { listProjects } from '@/lib/admin/store';
 import { ProjectForm } from '@/components/admin/ProjectForm';
 
@@ -9,11 +11,13 @@ export default async function EditProject({ params, searchParams }: { params: Pr
   await requireAdmin();
   const { id } = await params;
   const { error } = await searchParams;
+  const locale = await getAdminLocale();
+  const t = adminStrings[locale];
   const projects = await listProjects();
   const project = projects.find((item) => item.id === id);
   if (!project) notFound();
   return <main className="admin-shell">
-    <div className="admin-head"><h1>Edit · {project.title.ar}</h1></div>
-    <ProjectForm project={project} error={error} />
+    <div className="admin-head"><h1>{t.editProject} · {project.title[locale]}</h1></div>
+    <ProjectForm project={project} error={error} locale={locale} />
   </main>;
 }

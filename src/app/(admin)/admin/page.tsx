@@ -1,13 +1,18 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin/auth';
+import { getAdminLocale } from '@/lib/admin/locale';
+import { adminStrings, fieldLabel } from '@/lib/admin/strings';
 import { listProjects, storageMode, storageReady } from '@/lib/admin/store';
-import { signOutAction, deleteProjectAction } from './actions';
+import { signOutAction } from './actions';
+import { DeleteProjectButton } from '@/components/admin/DeleteProjectButton';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ saved?: string; deleted?: string; error?: string }> }) {
   await requireAdmin();
   const { saved, deleted, error } = await searchParams;
+  const locale = await getAdminLocale();
+  const t = adminStrings[locale];
   const projects = await listProjects();
   const mode = storageMode();
   const storage = storageReady();
@@ -16,40 +21,40 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
       <div className="admin-brand">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/kodar-mark.svg" alt="" width={34} height={34} />
-        <span>Kodar<span className="admin-dot">.</span> <small>admin</small></span>
+        <span>Kodar<span className="admin-dot">.</span> <small>{t.adminTag}</small></span>
       </div>
-      <form action={signOutAction}><button className="admin-link" type="submit">Sign out</button></form>
+      <form action={signOutAction}><button className="admin-link" type="submit">{t.signOut}</button></form>
     </header>
 
     <div className="admin-head">
       <div>
-        <h1>Work</h1>
-        <p className="admin-muted">{projects.length} entries · storage: {mode === 'github' ? 'GitHub repository' : 'local data/projects.json'}</p>
+        <h1>{t.work}</h1>
+        <p className="admin-muted">{projects.length} {t.entries} · {mode === 'github' ? t.storageGithub : t.storageLocal}</p>
       </div>
-      <Link className="admin-button" href="/admin/projects/new">Add a project</Link>
+      <Link className="admin-button" href="/admin/projects/new">{t.addProject}</Link>
     </div>
 
-    {saved && <p className="admin-note">Saved. The site updates immediately.</p>}
-    {deleted && <p className="admin-note">Deleted.</p>}
-    {!storage.ok && <p className="admin-error" role="alert">{storage.message}</p>}
-    {error && <p className="admin-error">Something was rejected: {error}</p>}
-    {mode === 'local' && <p className="admin-note admin-note--warn">Local storage: uploads land in public/uploads and entries in data/projects.json on this machine only. A deployed serverless host needs the GitHub storage mode (see the storage proposal).</p>}
+    {saved && <p className="admin-note">{t.saved}</p>}
+    {deleted && <p className="admin-note">{t.deleted}</p>}
+    {!storage.ok && <p className="admin-error" role="alert">{t.storageFailed}</p>}
+    {error && <p className="admin-error" role="alert">{t.rejected} {error === 'storage' ? '' : `— ${t.rejectedField}: ${fieldLabel(error, t)}`}</p>}
+    {mode === 'local' && <p className="admin-note admin-note--warn">{t.localNote}</p>}
 
-    <table className="admin-table">
-      <thead><tr><th>Title</th><th>Slug</th><th>Category</th><th>Flags</th><th /></tr></thead>
+    {projects.length === 0 ? <p className="admin-note">{t.empty}</p> : <table className="admin-table">
+      <thead><tr><th>{t.tableTitle}</th><th>{t.tableSlug}</th><th>{t.tableCategory}</th><th>{t.tableFlags}</th><th /></tr></thead>
       <tbody>
         {projects.map((project) => <tr key={project.id}>
           <td><strong>{project.title.ar}</strong><br /><span className="admin-muted">{project.title.en}</span></td>
           <td className="admin-mono">{project.slug}</td>
           <td>{project.category}</td>
-          <td className="admin-muted">{project.featured ? 'featured ' : ''}{project.sample ? 'sample' : ''}</td>
+          <td className="admin-muted">{[project.featured ? t.featured : '', project.sample ? t.sample : ''].filter(Boolean).join(' · ')}</td>
           <td className="admin-actions">
-            <Link className="admin-link" href={`/admin/projects/${project.id}`}>Edit</Link>
-            <form action={deleteProjectAction}><input type="hidden" name="id" value={project.id} /><button className="admin-link admin-link--danger" type="submit">Delete</button></form>
+            <Link className="admin-link" href={`/admin/projects/${project.id}`}>{t.edit}</Link>
+            <DeleteProjectButton id={project.id} title={project.title[locale]} labels={{ del: t.del, confirm: t.deleteConfirm, cancel: t.cancelDelete }} />
           </td>
         </tr>)}
       </tbody>
-    </table>
-    <p className="admin-muted admin-foot">Seed projects come from src/content/projects.ts. Editing one saves an override in the store; deleting an override restores the seed copy.</p>
+    </table>}
+    <p className="admin-muted admin-foot">{t.foot}</p>
   </main>;
 }

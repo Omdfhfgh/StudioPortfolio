@@ -5,6 +5,8 @@ import { githubConfigured, githubRawUrl, githubReadText, githubWrite, missingGit
 
 const file = path.join(process.cwd(), 'data', 'projects.json');
 const repoPath = 'data/projects.json';
+const removedFile = path.join(process.cwd(), 'data', 'removed.json');
+const removedRepoPath = 'data/removed.json';
 
 export type StorageMode = 'local' | 'github';
 
@@ -40,10 +42,33 @@ export async function readStored(): Promise<Project[]> {
   }
 }
 
+/** Ids removed from the admin. Seed projects live in code, so a removal is remembered here. */
+export async function readRemoved(): Promise<string[]> {
+  try {
+    const raw = storageMode() === 'github' ? await githubReadText(removedRepoPath) : await fs.readFile(removedFile, 'utf8');
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeRemoved(ids: string[], message: string) {
+  const body = `${JSON.stringify([...new Set(ids)], null, 2)}\n`;
+  if (storageMode() === 'github') {
+    await githubWrite(removedRepoPath, body, message);
+    return;
+  }
+  await fs.mkdir(path.dirname(removedFile), { recursive: true });
+  await fs.writeFile(removedFile, body, 'utf8');
+}
+
 export async function listProjects(): Promise<Project[]> {
   const stored = await readStored();
+  const removed = new Set(await readRemoved());
   const storedIds = new Set(stored.map((project) => project.id));
-  return [...seed.filter((project) => !storedIds.has(project.id)), ...stored];
+  return [...seed.filter((project) => !storedIds.has(project.id) && !removed.has(project.id)), ...stored.filter((project) => !removed.has(project.id))];
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | undefined> {
@@ -63,6 +88,8 @@ async function writeStored(projects: Project[], message: string) {
 
 export async function upsertProject(project: Project) {
   const stored = await readStored();
+  const removed = await readRemoved();
+  if (removed.includes(project.id)) await writeRemoved(removed.filter((id) => id !== project.id), `admin: restore project ${project.id}`);
   const index = stored.findIndex((item) => item.id === project.id);
   const isNew = index < 0;
   if (isNew) stored.push(project);
@@ -73,6 +100,8 @@ export async function upsertProject(project: Project) {
 export async function deleteProject(id: string) {
   const stored = await readStored();
   await writeStored(stored.filter((project) => project.id !== id), `admin: remove project ${id}`);
+  const removed = await readRemoved();
+  if (!removed.includes(id)) await writeRemoved([...removed, id], `admin: hide project ${id}`);
 }
 
 function dedupe(items: Project[]) {
