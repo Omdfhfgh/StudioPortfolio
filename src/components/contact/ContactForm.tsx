@@ -1,13 +1,15 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { site, type Locale } from '@/config/site';
 import { contactSchema, type ContactValues } from '@/lib/contact-schema';
 
 const options = ['web', 'mobile', 'backend', 'desktop', 'design', 'product', 'other'] as const;
 const initial: ContactValues = { name: '', email: '', subject: '', type: 'web', message: '' };
-type Status = 'idle' | 'error' | 'sent';
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || 'ce172d77-cdea-41a7-bfc7-4a7c8dda11fb';
+type Status = 'idle' | 'sending' | 'error' | 'sent';
 
 const typeLabels = {
   en: { web: 'Web application', mobile: 'Mobile application', backend: 'Systems & APIs', desktop: 'Desktop software', design: 'Interface & experience', product: 'Digital product', other: 'Something else' },
@@ -32,9 +34,10 @@ export function ContactForm({ locale }: { locale: Locale }) {
   const [errors, setErrors] = useState<Partial<Record<keyof ContactValues, string>>>({});
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState('');
-  const [sentLink, setSentLink] = useState('');
   const [bot, setBot] = useState('');
+  const started = useRef(0);
   const email = useRef<HTMLInputElement>(null);
+  useEffect(() => { started.current = Date.now(); }, []);
 
   function update(field: keyof ContactValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -42,8 +45,9 @@ export function ContactForm({ locale }: { locale: Locale }) {
     if (status === 'error') { setStatus('idle'); setMessage(''); }
   }
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (status === 'sending') return;
     setStatus('idle'); setMessage('');
     const result = contactSchema.safeParse(values);
     if (!result.success) {
@@ -64,14 +68,41 @@ export function ContactForm({ locale }: { locale: Locale }) {
       (firstInvalid === 'email' ? email.current : document.getElementById(`contact-${firstInvalid}`))?.focus();
       return;
     }
-    // The message travels through the visitor's own mail app, addressed and filled in.
-    const link = mailtoLink(result.data, locale);
-    setSentLink(link);
-    setStatus('sent');
-    setMessage(locale === 'ar'
-      ? 'رسالتك جاهزة في تطبيق البريد. أرسلها من هناك وسنرد عليك.'
-      : 'Your message is ready in your mail app. Send it from there and we will reply.');
-    window.location.href = link;
+    setStatus('sending');
+    try {
+      // Web3Forms accepts submissions from the browser only; the access key is a public
+      // form key that can route mail to the configured inbox and nothing else.
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: `${site.name[locale]} — ${result.data.subject}`.slice(0, 160),
+          from_name: 'Kodar website',
+          name: result.data.name,
+          email: result.data.email,
+          replyto: result.data.email,
+          project_type: typeLabels[locale][result.data.type],
+          language: locale === 'ar' ? 'العربية' : 'English',
+          message: result.data.message,
+          botcheck: bot,
+        }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { success?: boolean; message?: string };
+      if (response.ok && data.success === true) {
+        setStatus('sent');
+        setMessage(locale === 'ar' ? 'تم إرسال رسالتك بنجاح.' : 'Your message has been sent.');
+        return;
+      }
+      setStatus('error');
+      setMessage(locale === 'ar'
+        ? 'تعذّر إرسال الرسالة. يرجى مراسلتنا مباشرة على techkodar@gmail.com.'
+        : 'Your message could not be sent. Please email techkodar@gmail.com directly.');
+    } catch {
+      setStatus('error');
+      setMessage(locale === 'ar'
+        ? 'تعذّر إرسال الرسالة. يرجى مراسلتنا مباشرة على techkodar@gmail.com.'
+        : 'Your message could not be sent. Please email techkodar@gmail.com directly.');
+    }
   }
 
   if (status === 'sent') return <div className="form-success" role="status" aria-live="polite">
@@ -79,8 +110,8 @@ export function ContactForm({ locale }: { locale: Locale }) {
     <h2>{t('successTitle')}</h2>
     <p>{message}</p>
     <div className="form-success__links">
-      <a className="text-link" href={sentLink} dir="ltr">{site.email} <span aria-hidden="true">↗</span></a>
-      <button type="button" className="text-link" onClick={() => { setValues(initial); setStatus('idle'); setMessage(''); setErrors({}); setSentLink(''); }}>{t('sendAnother')} <span aria-hidden="true">↗</span></button>
+      <a className="text-link" href={mailtoLink(values, locale)} dir="ltr">{site.email} <span aria-hidden="true">↗</span></a>
+      <button type="button" className="text-link" onClick={() => { setValues(initial); setStatus('idle'); setMessage(''); setErrors({}); started.current = Date.now(); }}>{t('sendAnother')} <span aria-hidden="true">↗</span></button>
     </div>
   </div>;
 
@@ -91,7 +122,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
       <div className="field"><label htmlFor="contact-type">{t('type')}</label><select id="contact-type" name="type" value={values.type} aria-invalid={Boolean(errors.type)} aria-describedby={errors.type ? 'contact-type-error' : undefined} onChange={(event) => update('type', event.target.value)}>{options.map((option) => <option key={option} value={option}>{typeLabels[locale][option]}</option>)}</select>{errors.type && <span className="field-error" id="contact-type-error">{errors.type}</span>}</div></div>
     <div className="field"><label htmlFor="contact-message">{t('message')}</label><textarea id="contact-message" name="message" required minLength={20} maxLength={5000} rows={6} value={values.message} placeholder={t('messagePlaceholder')} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'contact-message-error' : undefined} onChange={(event) => update('message', event.target.value)} />{errors.message && <span className="field-error" id="contact-message-error">{errors.message}</span>}<span className="field-counter" aria-live="polite">{values.message.length} / 5000</span></div>
     <div className="contact-form__trap" aria-hidden="true"><label htmlFor="contact-website">{t('honeypot')}</label><input id="contact-website" name="website" autoComplete="off" tabIndex={-1} value={bot} onChange={(event) => setBot(event.target.value)} /></div>
-    <div className="contact-form__bottom"><p className="form-note">{t('note')}</p><button type="submit" className="button button--dark"><span>{t('submit')}</span><span aria-hidden="true">↗</span></button></div>
+    <div className="contact-form__bottom"><p className="form-note">{t('note')}</p><button type="submit" className="button button--dark" disabled={status === 'sending'}><span>{status === 'sending' ? t('sending') : t('submit')}</span><span aria-hidden="true">↗</span></button></div>
     <p className={`form-feedback${status === 'error' ? ' form-feedback--error' : ''}`} role={status === 'error' ? 'alert' : 'status'} aria-live={status === 'error' ? 'assertive' : 'polite'}>{message}</p>
   </form>;
 }

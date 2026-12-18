@@ -29,15 +29,11 @@ A local mobile Lighthouse run measured performance at 98 (English) and 85 (Arabi
 
 Copy `.env.example` to `.env.local` and set values before launch. `.env.local` is ignored by Git.
 
-Required for production contact delivery:
+Contact form delivery goes through Web3Forms, posted from the browser:
 
-- `RESEND_API_KEY`
-- `CONTACT_FROM_EMAIL`
-- `CONTACT_TO_EMAIL`
-- `UPSTASH_REDIS_REST_URL`
-- `UPSTASH_REDIS_REST_TOKEN`
-- `RATE_LIMIT_SALT` with at least 32 random characters
-- `TRUSTED_IP_HEADER` set to a header written by the deployment proxy
+- `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` — defaults to the Kodar key when unset.
+
+Web3Forms only accepts submissions from a browser on its free plan; a server-side call returns 403 until the plan is upgraded and the server IP is safelisted. The access key is a public form key: it can only deliver mail to the inbox configured on web3forms.com. `/api/contact` stays in the code for a paid server-side setup but the form does not use it.
 
 Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS origin. Keep `NEXT_PUBLIC_SITE_INDEXABLE=false` until the public content, domain, and contact configuration are ready. Change it to `true` at launch to enable the sitemap and crawling.
 
