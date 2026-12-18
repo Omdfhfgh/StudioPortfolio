@@ -6,12 +6,14 @@ import { adminStrings, fieldLabel } from '@/lib/admin/strings';
 import type { AdminLocale } from '@/lib/admin/locale';
 import { FileField } from '@/components/admin/FileField';
 
-function Field({ label, name, value = '', textarea = false, rows = 3, required = false, hint }: { label: string; name: string; value?: string; textarea?: boolean; rows?: number; required?: boolean; hint?: string }) {
+function Field({ label, name, value = '', textarea = false, rows = 3, required = false, hint, options }: { label: string; name: string; value?: string; textarea?: boolean; rows?: number; required?: boolean; hint?: string; options?: readonly string[] }) {
   return <div className="admin-field">
     <label htmlFor={name}>{label}{hint && <span className="admin-hint">{hint}</span>}</label>
-    {textarea
-      ? <textarea id={name} name={name} rows={rows} defaultValue={value} required={required} />
-      : <input id={name} name={name} defaultValue={value} required={required} />}
+    {options
+      ? <select id={name} name={name} defaultValue={value}>{options.map((option) => <option key={option} value={option}>{option}</option>)}</select>
+      : textarea
+        ? <textarea id={name} name={name} rows={rows} defaultValue={value} required={required} />
+        : <input id={name} name={name} defaultValue={value} required={required} />}
   </div>;
 }
 
@@ -32,7 +34,7 @@ export function ProjectForm({ project, error, locale }: { project?: Project; err
       <h2>{t.basics}</h2>
       <div className="admin-row">
         <Field label={t.slug} name="slug" value={project?.slug || ''} hint={t.slugHint} />
-        <Field label={t.category} name="category" value={project?.category || 'web'} hint={categories.join(' · ')} />
+        <Field label={t.category} name="category" value={project?.category || 'web'} options={categories} />
       </div>
       <div className="admin-row">
         <Field label={t.titleAr} name="titleAr" value={value('title', 'ar')} required />
