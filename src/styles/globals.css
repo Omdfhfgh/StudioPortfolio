@@ -719,3 +719,57 @@ html[dir='rtl'] .hero--midnight .hero__title { max-width: 17ch; line-height: 1.1
 @media (max-width: 900px) { .feature-strip__media { aspect-ratio: 4 / 3; } }
 @media (max-width: 620px) { .hero--midnight { min-height: auto; padding-block: clamp(72px, 16vw, 110px) clamp(44px, 10vw, 64px); } .hero--midnight .hero__actions .button { flex: 1 1 100%; } .feature-strip__go { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hero__glow { animation: none !important; } .feature-strip:hover .feature-strip__image { transform: none; } }
+
+
+/* ---------- Fixes: Arabic display tracking, header mirroring, button hover ---------- */
+
+/* Arabic display type: never tighten tracking. At 100px+ a negative value pulls the
+   dots of ي into the following letter, so Arabic keeps a small positive value. */
+html[dir='rtl'] .display-title,
+html[dir='rtl'] .display-title__line,
+html[dir='rtl'] .hero--midnight .hero__title,
+html[dir='rtl'] .section-title,
+html[dir='rtl'] .page-title,
+html[dir='rtl'] .case-hero__title,
+html[dir='rtl'] .cta-section__title,
+html[dir='rtl'] .manifesto__quote { letter-spacing: .012em; word-spacing: .05em; }
+html[dir='rtl'] .display-title__line--indent { padding-inline-start: 0; }
+
+/* Header reads the same in both directions: mark, then navigation beside it,
+   actions pushed to the far end. Logical properties keep the mirror exact. */
+.header__nav { margin-inline-start: clamp(25px, 4vw, 58px); margin-inline-end: auto; }
+
+/* Hover fills the button with gold; the label must stay legible on it in both themes. */
+.button:hover, .button:focus-visible { color: #fff; }
+[data-theme='light'] .button:hover, [data-theme='light'] .button:focus-visible { color: #fff; }
+.button--light:hover, .button--light:focus-visible { color: #fff; }
+
+/* The hover fill is a pseudo-element; it must sit above the button's own background
+   but below its label, so raw text nodes inside the button stay readable. */
+.button { isolation: isolate; }
+.button::before { z-index: -1; }
+.button > span, .button > svg { position: relative; z-index: 1; }
+
+/* Hover must land once. Lifting the button on hover moved it out from under the
+   pointer at the bottom edge, which ended the hover and started it again; the fill
+   is enough, so the element itself stays put. */
+.button:hover, .button:focus-visible { transform: none; }
+.button { transition: background-color .18s ease, color .18s ease; }
+
+/* Every interactive element shows the pointer, in both themes and both directions. */
+a, button, summary, label[for], select, [role='button'], .button, .nav-link, .filter-button, .locale-toggle, .theme-toggle, .menu-button { cursor: pointer; }
+a[aria-disabled='true'], button:disabled, .button:disabled { cursor: not-allowed; }
+
+/* Purpose and direction are body copy, not headlines: reading size, sane measure. */
+.about-facts__statement { max-width: 38ch; margin: 0; color: var(--ink-soft); font-size: clamp(18px, 1.85vw, 25px); font-weight: 400; line-height: 1.65; letter-spacing: 0; }
+html[dir='rtl'] .about-facts__statement { max-width: 34ch; line-height: 1.8; }
+
+/* One statement paragraph, not a headline scale. */
+.quality__text { max-width: 64ch; font-size: clamp(19px, 2.1vw, 28px); font-weight: 400; line-height: 1.6; letter-spacing: 0; }
+
+/* Decorative layers never sit between the pointer and a control. */
+.cta-section__glyph, .hero__glow, .hero-art, .marquee, .scroll-progress { pointer-events: none; }
+
+/* The case-study overview is a reading paragraph, not a headline. */
+.case-overview__text { max-width: 62ch; font-size: clamp(18px, 1.9vw, 24px); font-weight: 400; line-height: 1.75; letter-spacing: 0; }
+html[dir='rtl'] .case-overview__text { max-width: 56ch; line-height: 1.85; }

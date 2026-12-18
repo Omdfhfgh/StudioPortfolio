@@ -23,7 +23,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       <Reveal><p className="manifesto__quote">{t('manifesto')}</p></Reveal><div className="manifesto__text"><p>{t('philosophy')}</p></div>
     </section>
     <section className="about-facts section section--warm" dir={dir}>
-      <div className="shell about-facts__grid"><div><p className="eyebrow">{t('missionTitle')}</p><h2 className="section-title">{t('mission')}</h2></div><div><p className="eyebrow">{t('visionTitle')}</p><h2 className="section-title section-title--small">{t('vision')}</h2></div></div>
+      <div className="shell about-facts__grid"><div><p className="eyebrow">{t('missionTitle')}</p><p className="about-facts__statement">{t('mission')}</p></div><div><p className="eyebrow">{t('visionTitle')}</p><p className="about-facts__statement">{t('vision')}</p></div></div>
     </section>
     <section className="principles section shell" dir={dir}>
       <div className="section-heading"><p className="eyebrow">{t('principlesLabel')}</p><Rule /><span className="section-number">01</span></div>

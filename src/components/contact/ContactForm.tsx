@@ -81,14 +81,14 @@ export function ContactForm({ locale }: { locale: Locale }) {
       if (response.status === 503 || response.status === 502) {
         setMailto(mailtoLink(result.data, locale));
         setStatus('mailto');
-        setMessage(locale === 'ar' ? 'خدمة الإرسال المباشر غير مهيّأة بعد. استخدم زر البريد بالأسفل وستفتح رسالتك جاهزة في تطبيق بريدك.' : 'Direct delivery is not set up yet. Use the email button below and your message opens ready to send in your mail app.');
+        setMessage(locale === 'ar' ? `خدمة الإرسال المباشر غير مهيّأة بعد. اضغط الزر أو عنوان البريد بالأسفل، وسيفتح تطبيق بريدك برسالة جاهزة إلى ${site.email} فيها ما كتبته.` : `Direct delivery is not set up yet. Use the button or the email address below: your mail app opens with your message ready to send to ${site.email}.`);
         return;
       }
       setStatus('error'); setMessage(data.message || t('failed'));
     } catch {
       setMailto(mailtoLink(result.data, locale));
       setStatus('mailto');
-      setMessage(locale === 'ar' ? 'تعذّر الاتصال. استخدم زر البريد بالأسفل وستفتح رسالتك جاهزة في تطبيق بريدك.' : 'The connection failed. Use the email button below and your message opens ready to send in your mail app.');
+      setMessage(locale === 'ar' ? `تعذّر الاتصال. اضغط الزر أو عنوان البريد بالأسفل، وسيفتح تطبيق بريدك برسالة جاهزة إلى ${site.email} فيها ما كتبته.` : `The connection failed. Use the button or the email address below: your mail app opens with your message ready to send to ${site.email}.`);
     }
   }
 
@@ -104,8 +104,8 @@ export function ContactForm({ locale }: { locale: Locale }) {
     <div className="contact-form__bottom"><p className="form-note">{t('note')}</p><button type="submit" className="button button--dark" disabled={status === 'sending'}><span>{status === 'sending' ? t('sending') : t('submit')}</span><span aria-hidden="true">↗</span></button></div>
     {status === 'mailto' && <div className="form-mailto" role="status" aria-live="polite">
       <p>{message}</p>
-      <a className="button button--dark" href={mailto}>{locale === 'ar' ? 'أرسل من تطبيق البريد' : 'Open in your mail app'} <span aria-hidden="true">↗</span></a>
-      <a className="form-mailto__address" href={site.emailHref} dir="ltr">{site.email}</a>
+      <a className="button button--dark" href={mailto}><span>{locale === 'ar' ? 'أرسل من تطبيق البريد' : 'Open in your mail app'}</span><span aria-hidden="true">↗</span></a>
+      <a className="form-mailto__address" href={mailto} dir="ltr">{site.email}</a>
     </div>}
     <p className={`form-feedback${status === 'error' ? ' form-feedback--error' : ''}`} role={status === 'error' ? 'alert' : 'status'} aria-live={status === 'error' ? 'assertive' : 'polite'}>{status === 'mailto' ? '' : message}</p>
   </form>;
