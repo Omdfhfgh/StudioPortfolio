@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { site, type Locale } from '@/config/site';
 import { contactSchema, type ContactValues } from '@/lib/contact-schema';
 
 const options = ['web', 'mobile', 'backend', 'desktop', 'design', 'product', 'other'] as const;
 const initial: ContactValues = { name: '', email: '', subject: '', type: 'web', message: '' };
-type Status = 'idle' | 'sending' | 'success' | 'error' | 'mailto';
+type Status = 'idle' | 'error' | 'sent';
 
 const typeLabels = {
   en: { web: 'Web application', mobile: 'Mobile application', backend: 'Systems & APIs', desktop: 'Desktop software', design: 'Interface & experience', product: 'Digital product', other: 'Something else' },
@@ -32,21 +32,18 @@ export function ContactForm({ locale }: { locale: Locale }) {
   const [errors, setErrors] = useState<Partial<Record<keyof ContactValues, string>>>({});
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState('');
-  const [mailto, setMailto] = useState('');
+  const [sentLink, setSentLink] = useState('');
   const [bot, setBot] = useState('');
-  const started = useRef(0);
   const email = useRef<HTMLInputElement>(null);
-  useEffect(() => { started.current = Date.now(); }, []);
 
   function update(field: keyof ContactValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
-    if (status === 'error' || status === 'mailto') { setStatus('idle'); setMessage(''); }
+    if (status === 'error') { setStatus('idle'); setMessage(''); }
   }
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (status === 'sending') return;
     setStatus('idle'); setMessage('');
     const result = contactSchema.safeParse(values);
     if (!result.success) {
@@ -67,32 +64,25 @@ export function ContactForm({ locale }: { locale: Locale }) {
       (firstInvalid === 'email' ? email.current : document.getElementById(`contact-${firstInvalid}`))?.focus();
       return;
     }
-    setStatus('sending');
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...result.data, locale, website: bot, elapsed: Date.now() - (started.current || Date.now()) }),
-      });
-      const data = await response.json() as { message?: string };
-      if (response.ok) {
-        setStatus('success'); setMessage(data.message || (locale === 'ar' ? 'تم إرسال رسالتك بنجاح.' : 'Your message has been sent.'));
-        return;
-      }
-      if (response.status === 503 || response.status === 502) {
-        setMailto(mailtoLink(result.data, locale));
-        setStatus('mailto');
-        setMessage(locale === 'ar' ? `خدمة الإرسال المباشر غير مهيّأة بعد. اضغط الزر أو عنوان البريد بالأسفل، وسيفتح تطبيق بريدك برسالة جاهزة إلى ${site.email} فيها ما كتبته.` : `Direct delivery is not set up yet. Use the button or the email address below: your mail app opens with your message ready to send to ${site.email}.`);
-        return;
-      }
-      setStatus('error'); setMessage(data.message || t('failed'));
-    } catch {
-      setMailto(mailtoLink(result.data, locale));
-      setStatus('mailto');
-      setMessage(locale === 'ar' ? `تعذّر الاتصال. اضغط الزر أو عنوان البريد بالأسفل، وسيفتح تطبيق بريدك برسالة جاهزة إلى ${site.email} فيها ما كتبته.` : `The connection failed. Use the button or the email address below: your mail app opens with your message ready to send to ${site.email}.`);
-    }
+    // The message travels through the visitor's own mail app, addressed and filled in.
+    const link = mailtoLink(result.data, locale);
+    setSentLink(link);
+    setStatus('sent');
+    setMessage(locale === 'ar'
+      ? 'رسالتك جاهزة في تطبيق البريد. أرسلها من هناك وسنرد عليك.'
+      : 'Your message is ready in your mail app. Send it from there and we will reply.');
+    window.location.href = link;
   }
 
-  if (status === 'success') return <div className="form-success" role="status" aria-live="polite"><span className="form-success__check" aria-hidden="true">✓</span><h2>{t('successTitle')}</h2><p>{message}</p><button type="button" className="text-link" onClick={() => { setValues(initial); setStatus('idle'); setMessage(''); setErrors({}); started.current = Date.now(); }}>{t('sendAnother')} <span aria-hidden="true">↗</span></button></div>;
+  if (status === 'sent') return <div className="form-success" role="status" aria-live="polite">
+    <span className="form-success__check" aria-hidden="true">✓</span>
+    <h2>{t('successTitle')}</h2>
+    <p>{message}</p>
+    <div className="form-success__links">
+      <a className="text-link" href={sentLink} dir="ltr">{site.email} <span aria-hidden="true">↗</span></a>
+      <button type="button" className="text-link" onClick={() => { setValues(initial); setStatus('idle'); setMessage(''); setErrors({}); setSentLink(''); }}>{t('sendAnother')} <span aria-hidden="true">↗</span></button>
+    </div>
+  </div>;
 
   return <form className="contact-form" onSubmit={submit} noValidate dir={locale === 'ar' ? 'rtl' : 'ltr'}>
     <div className="form-row"><div className="field"><label htmlFor="contact-name">{t('name')}</label><input id="contact-name" name="name" autoComplete="name" required minLength={2} maxLength={100} value={values.name} placeholder={t('namePlaceholder')} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'contact-name-error' : undefined} onChange={(event) => update('name', event.target.value)} />{errors.name && <span className="field-error" id="contact-name-error">{errors.name}</span>}</div>
@@ -101,12 +91,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
       <div className="field"><label htmlFor="contact-type">{t('type')}</label><select id="contact-type" name="type" value={values.type} aria-invalid={Boolean(errors.type)} aria-describedby={errors.type ? 'contact-type-error' : undefined} onChange={(event) => update('type', event.target.value)}>{options.map((option) => <option key={option} value={option}>{typeLabels[locale][option]}</option>)}</select>{errors.type && <span className="field-error" id="contact-type-error">{errors.type}</span>}</div></div>
     <div className="field"><label htmlFor="contact-message">{t('message')}</label><textarea id="contact-message" name="message" required minLength={20} maxLength={5000} rows={6} value={values.message} placeholder={t('messagePlaceholder')} aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'contact-message-error' : undefined} onChange={(event) => update('message', event.target.value)} />{errors.message && <span className="field-error" id="contact-message-error">{errors.message}</span>}<span className="field-counter" aria-live="polite">{values.message.length} / 5000</span></div>
     <div className="contact-form__trap" aria-hidden="true"><label htmlFor="contact-website">{t('honeypot')}</label><input id="contact-website" name="website" autoComplete="off" tabIndex={-1} value={bot} onChange={(event) => setBot(event.target.value)} /></div>
-    <div className="contact-form__bottom"><p className="form-note">{t('note')}</p><button type="submit" className="button button--dark" disabled={status === 'sending'}><span>{status === 'sending' ? t('sending') : t('submit')}</span><span aria-hidden="true">↗</span></button></div>
-    {status === 'mailto' && <div className="form-mailto" role="status" aria-live="polite">
-      <p>{message}</p>
-      <a className="button button--dark" href={mailto}><span>{locale === 'ar' ? 'أرسل من تطبيق البريد' : 'Open in your mail app'}</span><span aria-hidden="true">↗</span></a>
-      <a className="form-mailto__address" href={mailto} dir="ltr">{site.email}</a>
-    </div>}
-    <p className={`form-feedback${status === 'error' ? ' form-feedback--error' : ''}`} role={status === 'error' ? 'alert' : 'status'} aria-live={status === 'error' ? 'assertive' : 'polite'}>{status === 'mailto' ? '' : message}</p>
+    <div className="contact-form__bottom"><p className="form-note">{t('note')}</p><button type="submit" className="button button--dark"><span>{t('submit')}</span><span aria-hidden="true">↗</span></button></div>
+    <p className={`form-feedback${status === 'error' ? ' form-feedback--error' : ''}`} role={status === 'error' ? 'alert' : 'status'} aria-live={status === 'error' ? 'assertive' : 'polite'}>{message}</p>
   </form>;
 }

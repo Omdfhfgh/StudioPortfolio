@@ -38,7 +38,6 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       </div>
       <div className="contact-index__form">
         <ContactForm locale={locale} />
-        <p className="contact-config-note">{locale === 'ar' ? `الرسائل تُرسل إلى ${site.email}. ويمكنك دائمًا مراسلتنا من تطبيق البريد مباشرة.` : `Messages go to ${site.email}. You can always write to us straight from your mail app.`}</p>
       </div>
     </section>
   </>;
