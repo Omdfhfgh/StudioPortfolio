@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { projects, projectSchema } from '../src/content/projects';
 import { contactSchema } from '../src/lib/contact-schema';
+import { galleryAlt } from '../src/lib/gallery';
 import { NextRequest } from 'next/server';
 import { enforceContactRateLimit, RateLimitUnavailable } from '../src/lib/security';
 import { PayloadTooLarge, readJsonBody } from '../src/lib/request-body';
@@ -71,4 +72,23 @@ test('rate limiter uses one atomic Redis request and rejects excess or failed re
   await assert.rejects(() => enforceContactRateLimit(request), RateLimitUnavailable);
   delete process.env.TRUSTED_IP_HEADER;
   await assert.rejects(() => enforceContactRateLimit(request), RateLimitUnavailable);
+});
+
+test('gallery descriptions never expose the internal slug', () => {
+  const project = {
+    slug: 'my-project',
+    title: { en: 'My Project', ar: 'مشروعي' },
+    gallery: [
+      { alt: { en: 'my-project image', ar: 'صورة my-project' } },
+      { alt: { en: 'A real description of the second image', ar: 'وصف حقيقي للصورة الثانية' } },
+    ],
+  };
+  assert.equal(galleryAlt(project, 0, 'en'), 'Image 1 from My Project');
+  assert.equal(galleryAlt(project, 0, 'ar'), 'صورة من مشروعي (١)');
+  assert.equal(galleryAlt(project, 1, 'en'), 'A real description of the second image');
+  for (const locale of ['en', 'ar'] as const) {
+    for (let index = 0; index < project.gallery.length; index += 1) {
+      assert.ok(!galleryAlt(project, index, locale).includes('my-project'));
+    }
+  }
 });

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { endSession, startSession, verifyPassword } from '@/lib/admin/auth';
 import { deleteProject, listProjects, saveUpload, storageReady, upsertProject } from '@/lib/admin/store';
 import { categories, projectSchema } from '@/content/projects';
+import { toArabicDigits } from '@/lib/gallery';
 
 /** Lowercase, spaces to dashes, nothing but a-z0-9 and dashes, no repeats, no edges. */
 function slugify(value: string) {
@@ -58,11 +59,16 @@ export async function saveProjectAction(formData: FormData) {
   const galleryPaths = formData.getAll('galleryPath').map((value) => String(value)).filter(Boolean);
   const galleryFiles = formData.getAll('gallery').filter((value): value is File => value instanceof File && value.size > 0);
   const resolvedGallery: { src: string; alt: { en: string; ar: string } }[] = [];
-  for (const path of galleryPaths) resolvedGallery.push({ src: path, alt: { en: `${slug} image`, ar: `صورة ${slug}` } });
+  const titleAr = String(formData.get('titleAr') || '');
+  const galleryAltText = (position: number) => ({
+    en: `Image ${position} from ${titleEn}`,
+    ar: `صورة من ${titleAr} (${toArabicDigits(position)})`,
+  });
+  for (const path of galleryPaths) resolvedGallery.push({ src: path, alt: galleryAltText(resolvedGallery.length + 1) });
   for (const file of galleryFiles) {
     if (file.size > 4_000_000) redirect(`/admin/projects/${postedId || 'new'}?error=gallery`);
     const src = await saveUpload(file, slug);
-    resolvedGallery.push({ src, alt: { en: `${slug} image`, ar: `صورة ${slug}` } });
+    resolvedGallery.push({ src, alt: galleryAltText(resolvedGallery.length + 1) });
   }
   const gallery = resolvedGallery.filter((item, index, all) => all.findIndex((other) => other.src === item.src) === index);
   if (gallery.length === 0) gallery.push({ src: cover, alt: { en: `${slug} cover`, ar: 'صورة الغلاف' } });

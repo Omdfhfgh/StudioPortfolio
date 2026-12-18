@@ -9,6 +9,7 @@ import type { Project } from '@/content/projects';
 import type { Locale } from '@/config/site';
 import { containDialogFocus } from '@/lib/dialog-focus';
 import { isRuntimeImage } from '@/lib/images';
+import { galleryAlt } from '@/lib/gallery';
 
 export function ProjectGallery({ project, locale }: { project: Project; locale: Locale }) {
   const t = useTranslations('common');
@@ -74,8 +75,8 @@ export function ProjectGallery({ project, locale }: { project: Project; locale: 
           if (event.key === 'ArrowLeft') { event.preventDefault(); goTo(index + (rtl ? 1 : -1)); }
         }}>
         {gallery.map((item, position) => <figure className="project-gallery__slide" key={item.src} aria-hidden={position !== index}>
-          <button type="button" className="project-gallery__open" onClick={() => setOpen(position)} aria-label={`${t('openImage')}: ${item.alt[locale]}`}>
-            <Image src={item.src} unoptimized={isRuntimeImage(item.src)} width={1440} height={900} alt={item.alt[locale]} sizes="(max-width: 720px) 92vw, 78vw" priority={position === 0} loading="eager" />
+          <button type="button" className="project-gallery__open" onClick={() => setOpen(position)} aria-label={`${t('openImage')}: ${galleryAlt(project, position, locale)}`}>
+            <Image src={item.src} unoptimized={isRuntimeImage(item.src)} width={1440} height={900} alt={galleryAlt(project, position, locale)} sizes="(max-width: 720px) 92vw, 78vw" priority={position === 0} loading="eager" />
           </button>
         </figure>)}
       </div>
@@ -86,7 +87,7 @@ export function ProjectGallery({ project, locale }: { project: Project; locale: 
         <button type="button" className="project-gallery__arrow" onClick={() => goTo(index + 1)} aria-label={t('nextImage')}><Next aria-hidden="true" size={18} /></button>
       </div>}
     </div>
-    <AnimatePresence>{image && <motion.dialog className="lightbox" dir={rtl ? 'rtl' : 'ltr'} aria-label={image.alt[locale]} ref={dialog} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? undefined : { opacity: 0 }} transition={{ duration: reduced ? 0 : 0.18 }} onCancel={(event) => { event.preventDefault(); setOpen(null); }} onClick={(event) => { if (event.target === event.currentTarget) setOpen(null); }} onKeyDown={containDialogFocus}
+    <AnimatePresence>{image && <motion.dialog className="lightbox" dir={rtl ? 'rtl' : 'ltr'} aria-label={galleryAlt(project, open ?? 0, locale)} ref={dialog} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? undefined : { opacity: 0 }} transition={{ duration: reduced ? 0 : 0.18 }} onCancel={(event) => { event.preventDefault(); setOpen(null); }} onClick={(event) => { if (event.target === event.currentTarget) setOpen(null); }} onKeyDown={containDialogFocus}
       onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }}
       onTouchEnd={(event) => {
         if (touchStart.current === null) return;
@@ -97,7 +98,7 @@ export function ProjectGallery({ project, locale }: { project: Project; locale: 
       }}>
       <button className="lightbox__close" onClick={() => setOpen(null)} type="button" aria-label={t('close')}><X aria-hidden="true" size={22} /></button>
       <button className="lightbox__arrow lightbox__arrow--prev" onClick={() => move(-1)} type="button" aria-label={t('previousImage')}><Prev aria-hidden="true" size={22} /></button>
-      <figure className="lightbox__figure"><Image src={image.src} unoptimized={isRuntimeImage(image.src)} width={1440} height={900} alt={image.alt[locale]} sizes="100vw" priority /><figcaption>{t('imageCount', { current: String(open! + 1), total: String(gallery.length) })} — {image.alt[locale]}</figcaption></figure>
+      <figure className="lightbox__figure"><Image src={image.src} unoptimized={isRuntimeImage(image.src)} width={1440} height={900} alt={galleryAlt(project, open ?? 0, locale)} sizes="100vw" priority /><figcaption>{t('imageCount', { current: String(open! + 1), total: String(gallery.length) })} — {galleryAlt(project, open ?? 0, locale)}</figcaption></figure>
       <button className="lightbox__arrow lightbox__arrow--next" onClick={() => move(1)} type="button" aria-label={t('nextImage')}><Next aria-hidden="true" size={22} /></button>
     </motion.dialog>}</AnimatePresence>
   </>;

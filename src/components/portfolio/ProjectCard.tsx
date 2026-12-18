@@ -16,7 +16,7 @@ export function ProjectCard({ project, locale, index = 0 }: { project: Project; 
   return <Reveal className={`project-card project-card--${index % 3}`} delay={(index % 3) * 0.055}>
     <Link href={`/work/${project.slug}`} className="project-card__link">
       <div className="project-card__image" style={{ '--project-color': project.color } as React.CSSProperties}>
-        <Image src={project.cover} unoptimized={isRuntimeImage(project.cover)} width={1440} height={900} alt={primary.alt[locale]} sizes="(max-width: 680px) 100vw, (max-width: 1060px) 50vw, 43vw" className="project-card__cover" />
+        <Image src={project.cover} unoptimized={isRuntimeImage(project.cover)} width={1440} height={900} alt={project.title[locale]} sizes="(max-width: 680px) 100vw, (max-width: 1060px) 50vw, 43vw" className="project-card__cover" />
         <span className="project-card__go" aria-hidden="true"><Arrow size={19} strokeWidth={1.5} /></span>
         {project.sample && <span className="project-card__sample">{t('sample')}</span>}
       </div>
