@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { THEME_COOKIE, type Theme } from '@/lib/theme';
 
-export function ThemeToggle({ label, variant = 'icon' }: { label: string; variant?: 'icon' | 'menu' }) {
-  const [theme, setTheme] = useState<Theme>('dark');
+export function ThemeToggle({ label, variant = 'icon', initial = 'light' }: { label: string; variant?: 'icon' | 'menu'; initial?: Theme }) {
+  const [theme, setTheme] = useState<Theme>(initial);
 
   useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   }, []);
 
   function toggle() {

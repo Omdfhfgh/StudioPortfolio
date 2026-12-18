@@ -47,5 +47,5 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
   const messages = await getMessages();
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
-  return <html lang={locale} dir={dir} data-theme={theme} data-scroll-behavior="smooth"><body><NextIntlClientProvider messages={messages} locale={locale}><div id="top" className="site-shell" data-locale={locale}><Preloader /><ScrollProgress /><Header locale={locale} /><main id="main">{children}</main><Footer locale={locale} /></div></NextIntlClientProvider></body></html>;
+  return <html lang={locale} dir={dir} data-theme={theme} data-scroll-behavior="smooth"><body><NextIntlClientProvider messages={messages} locale={locale}><div id="top" className="site-shell" data-locale={locale}><Preloader /><ScrollProgress /><Header locale={locale} theme={theme} /><main id="main">{children}</main><Footer locale={locale} /></div></NextIntlClientProvider></body></html>;
 }
