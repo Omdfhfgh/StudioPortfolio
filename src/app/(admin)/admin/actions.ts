@@ -3,8 +3,22 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { endSession, startSession, verifyPassword } from '@/lib/admin/auth';
-import { deleteProject, saveUpload, storageReady, upsertProject } from '@/lib/admin/store';
+import { deleteProject, listProjects, saveUpload, storageReady, upsertProject } from '@/lib/admin/store';
 import { categories, projectSchema } from '@/content/projects';
+
+/** Lowercase, spaces to dashes, nothing but a-z0-9 and dashes, no repeats, no edges. */
+function slugify(value: string) {
+  return value.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/[\s-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'project';
+}
+
+/** A generated slug never collides with a saved one: a short numeric suffix settles it. */
+async function uniqueSlug(base: string, currentId: string) {
+  const taken = new Set((await listProjects()).filter((project) => project.id !== currentId).map((project) => project.slug));
+  if (!taken.has(base)) return base;
+  let index = 2;
+  while (taken.has(`${base}-${index}`)) index += 1;
+  return `${base}-${index}`;
+}
 
 const lines = (value: string) => value.split('\n').map((line) => line.trim()).filter(Boolean);
 const list = (value: string) => value.split(',').map((item) => item.trim()).filter(Boolean);
@@ -22,8 +36,12 @@ export async function signOutAction() {
 }
 
 export async function saveProjectAction(formData: FormData) {
-  const slug = String(formData.get('slug') || '').trim();
-  const id = String(formData.get('id') || slug).trim();
+  const postedId = String(formData.get('id') || '').trim();
+  const typedSlug = String(formData.get('slug') || '').trim();
+  const titleEn = String(formData.get('titleEn') || '');
+  const slug = typedSlug || await uniqueSlug(slugify(titleEn), postedId);
+  // A new project is identified by its slug, so two saves can never overwrite each other.
+  const id = postedId || slug;
   const category = String(formData.get('category') || 'web');
   if (!categories.includes(category as (typeof categories)[number])) redirect('/admin?error=category');
 
@@ -70,8 +88,9 @@ export async function saveProjectAction(formData: FormData) {
     featured: formData.get('featured') === 'on',
     sample: formData.get('sample') === 'on',
     color: String(formData.get('color') || '#E6E2D9'),
-    seoTitle: { en: String(formData.get('seoTitleEn') || ''), ar: String(formData.get('seoTitleAr') || '') },
-    seoDescription: { en: String(formData.get('seoDescriptionEn') || ''), ar: String(formData.get('seoDescriptionAr') || '') },
+    // Nothing on the page shows these; they follow the title and the one-line description.
+    seoTitle: { en: String(formData.get('seoTitleEn') || '') || String(formData.get('titleEn') || ''), ar: String(formData.get('seoTitleAr') || '') || String(formData.get('titleAr') || '') },
+    seoDescription: { en: String(formData.get('seoDescriptionEn') || '') || String(formData.get('descriptionEn') || ''), ar: String(formData.get('seoDescriptionAr') || '') || String(formData.get('descriptionAr') || '') },
   };
 
   const parsed = projectSchema.safeParse(candidate);

@@ -22,7 +22,7 @@ export function ProjectForm({ project, error, locale }: { project?: Project; err
     const field = project[key];
     return typeof field === 'object' && field && side in field ? String((field as Record<string, string>)[side]) : '';
   };
-  const listValue = (key: 'features' | 'contributions', side: 'en' | 'ar') => (project ? project[key][side].join('\n') : '');
+  const listValue = (key: 'features', side: 'en' | 'ar') => (project ? project[key][side].join('\n') : '');
 
   return <form className="admin-form" action={saveProjectAction}>
     {error && <p className="admin-error" role="alert">{t.rejected} {error === 'storage' ? '' : `— ${t.rejectedField}: ${fieldLabel(error, t)}`}</p>}
@@ -31,7 +31,7 @@ export function ProjectForm({ project, error, locale }: { project?: Project; err
     <section>
       <h2>{t.basics}</h2>
       <div className="admin-row">
-        <Field label={t.slug} name="slug" value={project?.slug || ''} required hint={t.slugHint} />
+        <Field label={t.slug} name="slug" value={project?.slug || ''} hint={t.slugHint} />
         <Field label={t.category} name="category" value={project?.category || 'web'} hint={categories.join(' · ')} />
       </div>
       <div className="admin-row">
@@ -41,10 +41,6 @@ export function ProjectForm({ project, error, locale }: { project?: Project; err
       <div className="admin-row">
         <Field label={t.descriptionAr} name="descriptionAr" value={value('description', 'ar')} required />
         <Field label={t.descriptionEn} name="descriptionEn" value={value('description', 'en')} required />
-      </div>
-      <div className="admin-row">
-        <Field label={t.technologies} name="technologies" value={project?.technologies.join(', ') || ''} hint={t.commaSeparated} />
-        <Field label={t.color} name="color" value={project?.color || '#E6E2D9'} hint={t.hex} />
       </div>
     </section>
 
@@ -68,29 +64,13 @@ export function ProjectForm({ project, error, locale }: { project?: Project; err
         <Field label={t.challengeEn} name="challengeEn" value={value('challenge', 'en')} textarea rows={4} required />
       </div>
       <div className="admin-row">
-        <Field label={t.approachAr} name="solutionAr" value={value('solution', 'ar')} textarea rows={4} required />
-        <Field label={t.approachEn} name="solutionEn" value={value('solution', 'en')} textarea rows={4} required />
-      </div>
-      <div className="admin-row">
         <Field label={t.featuresAr} name="featuresAr" value={listValue('features', 'ar')} textarea rows={4} hint={t.onePerLine} required />
         <Field label={t.featuresEn} name="featuresEn" value={listValue('features', 'en')} textarea rows={4} hint={t.onePerLine} required />
-      </div>
-      <div className="admin-row">
-        <Field label={t.contributionsAr} name="contributionsAr" value={listValue('contributions', 'ar')} textarea rows={3} hint={t.onePerLine} required />
-        <Field label={t.contributionsEn} name="contributionsEn" value={listValue('contributions', 'en')} textarea rows={3} hint={t.onePerLine} required />
       </div>
     </section>
 
     <section>
       <h2>{t.seo}</h2>
-      <div className="admin-row">
-        <Field label={t.seoTitleAr} name="seoTitleAr" value={value('seoTitle', 'ar')} required />
-        <Field label={t.seoTitleEn} name="seoTitleEn" value={value('seoTitle', 'en')} required />
-      </div>
-      <div className="admin-row">
-        <Field label={t.seoDescriptionAr} name="seoDescriptionAr" value={value('seoDescription', 'ar')} textarea rows={2} required />
-        <Field label={t.seoDescriptionEn} name="seoDescriptionEn" value={value('seoDescription', 'en')} textarea rows={2} required />
-      </div>
       <div className="admin-row admin-checks">
         <label><input type="checkbox" name="featured" defaultChecked={project?.featured ?? true} /> {t.featuredCheck}</label>
         <label><input type="checkbox" name="sample" defaultChecked={project?.sample ?? false} /> {t.sampleCheck}</label>

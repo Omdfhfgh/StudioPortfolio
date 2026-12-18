@@ -20,7 +20,7 @@ export function ProjectCard({ project, locale, index = 0 }: { project: Project; 
         {project.sample && <span className="project-card__sample">{t('sample')}</span>}
       </div>
       <div className="project-card__meta"><div><p className="project-card__category">{categories(project.category)}</p><h3 dir={rtl ? 'rtl' : 'ltr'}>{project.title[locale]}</h3><p className="project-card__description" dir={rtl ? 'rtl' : 'ltr'}>{project.description[locale]}</p></div><Arrow className="project-card__arrow" aria-hidden="true" size={18} strokeWidth={1.5} /></div>
-      <ul className="tag-list" aria-label={t('technologies')}>{project.technologies.slice(0, 3).map((tech) => <li key={tech}>{tech}</li>)}</ul>
+      {project.technologies.length > 0 && <ul className="tag-list" aria-label={t('technologies')}>{project.technologies.slice(0, 3).map((tech) => <li key={tech}>{tech}</li>)}</ul>}
     </Link>
   </Reveal>;
 }

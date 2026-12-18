@@ -788,3 +788,19 @@ html[dir='rtl'] .case-overview__text { max-width: 56ch; line-height: 1.85; }
 .admin-file input[type='file'] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .admin-file__button { padding: 5px 10px; background: #2f4c74; color: #fff; font-size: 12px; font-weight: 600; }
 .admin-file__name { color: #6b6f68; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-head__top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.admin-back { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid #d8d4c9; color: #1b1e21; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.admin-back:hover, .admin-back:focus-visible { border-color: #a87f45; color: #a87f45; }
+/* Admin: delete confirmation card */
+.admin-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgba(11, 19, 30, .55); backdrop-filter: blur(3px); }
+.admin-modal__card { width: min(430px, 100%); padding: 30px 30px 24px; border: 1px solid #e2ded4; background: #fbfaf6; box-shadow: 0 30px 70px rgba(11, 19, 30, .28); text-align: start; }
+.admin-modal__eyebrow { margin: 0 0 10px; color: #a87f45; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.admin-modal__card h2 { margin: 0 0 10px; color: #1b1e21; font-size: 24px; font-weight: 600; line-height: 1.3; }
+.admin-modal__text { margin: 0 0 24px; color: #5a5e57; font-size: 14px; line-height: 1.7; }
+.admin-modal__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.admin-button--quiet { background: transparent !important; color: #1b1e21 !important; border: 1px solid #d8d4c9; }
+.admin-button--danger { background: #8f3b2c !important; color: #fff !important; }
+.admin-modal__actions form { margin: 0; }
+
+/* The admin panel is always on paper, whatever theme the public site is set to. */
+.admin { min-height: 100vh; background: #fbfaf6; }

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin/auth';
 import { getAdminLocale } from '@/lib/admin/locale';
 import { adminStrings } from '@/lib/admin/strings';
+import { BackToList } from '@/components/admin/BackToList';
 import { listProjects } from '@/lib/admin/store';
 import { ProjectForm } from '@/components/admin/ProjectForm';
 
@@ -17,7 +18,7 @@ export default async function EditProject({ params, searchParams }: { params: Pr
   const project = projects.find((item) => item.id === id);
   if (!project) notFound();
   return <main className="admin-shell">
-    <div className="admin-head"><h1>{t.editProject} · {project.title[locale]}</h1></div>
+    <div className="admin-head"><div className="admin-head__top"><BackToList label={t.back} confirmText={t.discardConfirm} /></div><h1>{t.editProject} · {project.title[locale]}</h1></div>
     <ProjectForm project={project} error={error} locale={locale} />
   </main>;
 }

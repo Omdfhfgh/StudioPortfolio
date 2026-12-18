@@ -50,7 +50,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
           <td className="admin-muted">{[project.featured ? t.featured : '', project.sample ? t.sample : ''].filter(Boolean).join(' · ')}</td>
           <td className="admin-actions">
             <Link className="admin-link" href={`/admin/projects/${project.id}`}>{t.edit}</Link>
-            <DeleteProjectButton id={project.id} title={project.title[locale]} labels={{ del: t.del, confirm: t.deleteConfirm, cancel: t.cancelDelete }} />
+            <DeleteProjectButton id={project.id} name={project.title[locale]} labels={{ del: t.del, cancel: t.cancelDelete, title: t.deleteTitle, question: t.deleteConfirm }} />
           </td>
         </tr>)}
       </tbody>

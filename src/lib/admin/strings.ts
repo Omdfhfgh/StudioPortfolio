@@ -28,6 +28,7 @@ export type AdminStrings = {
   edit: string;
   del: string;
   deleteConfirm: string;
+  deleteTitle: string;
   cancelDelete: string;
   featured: string;
   sample: string;
@@ -74,6 +75,8 @@ export type AdminStrings = {
   sampleCheck: string;
   save: string;
   cancel: string;
+  back: string;
+  discardConfirm: string;
 };
 
 export const adminStrings: Record<AdminLocale, AdminStrings> = {
@@ -104,7 +107,8 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     tableFlags: 'الحالة',
     edit: 'تعديل',
     del: 'حذف',
-    deleteConfirm: 'حذف «{title}»؟ لا يمكن الرجوع بعد التأكيد.',
+    deleteConfirm: 'لا يمكن الرجوع بعد الحذف.',
+    deleteTitle: 'حذف هذا العمل',
     cancelDelete: 'إلغاء',
     featured: 'مميّز',
     sample: 'نموذج',
@@ -117,7 +121,7 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     caseStudy: 'نص دراسة الحالة',
     seo: 'محرّكات البحث والظهور',
     slug: 'الرابط',
-    slugHint: 'حروف صغيرة تفصلها شرطات',
+    slugHint: 'اختياري، يُولَّد من العنوان الإنجليزي',
     category: 'التصنيف',
     titleAr: 'العنوان (عربي)',
     titleEn: 'العنوان (إنجليزي)',
@@ -134,8 +138,8 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     gallery2: 'صورة المعرض الثانية',
     overviewAr: 'نظرة عامة (عربي)',
     overviewEn: 'نظرة عامة (إنجليزي)',
-    challengeAr: 'التحدي (عربي)',
-    challengeEn: 'التحدي (إنجليزي)',
+    challengeAr: 'الفكرة (عربي)',
+    challengeEn: 'الفكرة (إنجليزي)',
     approachAr: 'المنهج (عربي)',
     approachEn: 'المنهج (إنجليزي)',
     featuresAr: 'المزايا (عربي)',
@@ -151,6 +155,8 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     sampleCheck: 'اعتبره عملًا نموذجيًا',
     save: 'احفظ العمل',
     cancel: 'إلغاء',
+    back: 'رجوع',
+    discardConfirm: 'لديك تغييرات لم تُحفظ. هل تريد الخروج دون حفظ؟',
   },
   en: {
     adminTag: 'admin',
@@ -179,7 +185,8 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     tableFlags: 'Flags',
     edit: 'Edit',
     del: 'Delete',
-    deleteConfirm: 'Delete "{title}"? This cannot be undone.',
+    deleteConfirm: 'This cannot be undone.',
+    deleteTitle: 'Delete this project',
     cancelDelete: 'Cancel',
     featured: 'featured',
     sample: 'sample',
@@ -192,7 +199,7 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     caseStudy: 'Case study copy',
     seo: 'SEO and visibility',
     slug: 'Slug',
-    slugHint: 'lowercase-with-dashes',
+    slugHint: 'optional, generated from the English title',
     category: 'Category',
     titleAr: 'Title (AR)',
     titleEn: 'Title (EN)',
@@ -209,8 +216,8 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     gallery2: 'Gallery image 2',
     overviewAr: 'Overview (AR)',
     overviewEn: 'Overview (EN)',
-    challengeAr: 'Challenge (AR)',
-    challengeEn: 'Challenge (EN)',
+    challengeAr: 'The idea (AR)',
+    challengeEn: 'The idea (EN)',
     approachAr: 'Approach (AR)',
     approachEn: 'Approach (EN)',
     featuresAr: 'Features (AR)',
@@ -226,6 +233,8 @@ export const adminStrings: Record<AdminLocale, AdminStrings> = {
     sampleCheck: 'Mark as a sample project',
     save: 'Save project',
     cancel: 'Cancel',
+    back: 'Back',
+    discardConfirm: 'You have unsaved changes. Leave without saving?',
   },
 };
 
