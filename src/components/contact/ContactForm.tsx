@@ -7,8 +7,6 @@ import { contactSchema, type ContactValues } from '@/lib/contact-schema';
 
 const options = ['web', 'mobile', 'backend', 'desktop', 'design', 'product', 'other'] as const;
 const initial: ContactValues = { name: '', email: '', subject: '', type: 'web', message: '' };
-const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
-const WEB3FORMS_ACCESS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || 'ce172d77-cdea-41a7-bfc7-4a7c8dda11fb';
 type Status = 'idle' | 'sending' | 'error' | 'sent';
 
 const typeLabels = {
@@ -84,26 +82,13 @@ export function ContactForm({ locale }: { locale: Locale }) {
     }
     setStatus('sending');
     try {
-      // Web3Forms accepts submissions from the browser only; the access key is a public
-      // form key that can route mail to the configured inbox and nothing else.
-      const response = await fetch(WEB3FORMS_ENDPOINT, {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_ACCESS_KEY,
-          subject: `${site.name[locale]} — ${result.data.subject}`.slice(0, 160),
-          from_name: 'Kodar website',
-          name: result.data.name,
-          email: result.data.email,
-          replyto: result.data.email,
-          project_type: typeLabels[locale][result.data.type],
-          language: locale === 'ar' ? 'العربية' : 'English',
-          message: result.data.message,
-          botcheck: bot,
-        }),
+      const response = await fetch('/api/contact', {
+        method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...result.data, locale, website: bot, elapsed: Date.now() - (started.current || Date.now()) }),
       });
-      const data = (await response.json().catch(() => ({}))) as { success?: boolean; message?: string };
-      if (response.ok && data.success === true) {
+      if (response.ok) {
         setStatus('sent');
+        setSentLink(mailtoLink(result.data, locale));
         setMessage(locale === 'ar' ? 'تم إرسال رسالتك بنجاح.' : 'Your message has been sent.');
         return;
       }

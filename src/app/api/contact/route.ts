@@ -5,8 +5,7 @@ import { readJsonBody, PayloadTooLarge } from '@/lib/request-body';
 export const runtime = 'nodejs';
 export const maxDuration = 15;
 
-const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
-const DEFAULT_ACCESS_KEY = 'ce172d77-cdea-41a7-bfc7-4a7c8dda11fb';
+const DEFAULT_FORMSPREE_ENDPOINT = 'https://formspree.io/f/xyejdpyo';
 
 const bodySchema = z.object({
   locale: z.enum(['en', 'ar']),
@@ -27,12 +26,12 @@ const typeLabels = {
 const strings = {
   en: {
     invalid: 'Please check the form and try again.',
-    failed: 'Your message could not be sent. Please email techkodar@gmail.com directly.',
+    failed: 'Your message could not be sent.',
     success: 'Your message has been sent.',
   },
   ar: {
     invalid: 'يرجى مراجعة البيانات والمحاولة مجددًا.',
-    failed: 'تعذّر إرسال الرسالة. يرجى مراسلتنا مباشرة على techkodar@gmail.com.',
+    failed: 'تعذّر إرسال الرسالة.',
     success: 'تم إرسال رسالتك بنجاح.',
   },
 };
@@ -64,34 +63,32 @@ export async function POST(request: NextRequest) {
   // Silent pass for the honeypot and for submissions that arrive too fast to be human.
   if (website || elapsed < 1_500) return reply(locale, 'success', 200);
 
-  const accessKey = process.env.WEB3FORMS_ACCESS_KEY || DEFAULT_ACCESS_KEY;
+  const endpoint = process.env.FORMSPREE_ENDPOINT || DEFAULT_FORMSPREE_ENDPOINT;
   const safe = (value: string) => value.replace(/[\r\n\u0000-\u001f\u007f]+/g, ' ').trim();
   const payload = {
-    access_key: accessKey,
-    subject: `Kodar — ${safe(subject).slice(0, 150)}`,
-    from_name: 'Kodar website',
+    _subject: `Kodar — ${safe(subject).slice(0, 150)}`,
     name: safe(name),
     email: safe(email),
-    replyto: safe(email),
+    subject: safe(subject),
     project_type: typeLabels[locale][type],
     language: locale === 'ar' ? 'العربية' : 'English',
     message: safe(message),
   };
 
   try {
-    const response = await fetch(WEB3FORMS_ENDPOINT, {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),
       cache: 'no-store',
       signal: AbortSignal.timeout(10_000),
     });
-    const result = (await response.json().catch(() => ({}))) as { success?: boolean; message?: string };
-    console.log('[contact] web3forms', response.status, result.success === true, result.message ?? '');
-    if (!response.ok || result.success !== true) return reply(locale, 'failed', 502);
+    const text = await response.text();
+    console.log('[contact] formspree', response.status, text.slice(0, 200));
+    if (!response.ok) return reply(locale, 'failed', 502);
     return reply(locale, 'success', 200);
   } catch (error) {
-    console.log('[contact] web3forms request failed', error instanceof Error ? error.message : 'unknown');
+    console.log('[contact] formspree request failed', error instanceof Error ? error.message : 'unknown');
     return reply(locale, 'failed', 502);
   }
 }

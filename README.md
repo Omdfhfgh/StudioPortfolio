@@ -29,11 +29,11 @@ A local mobile Lighthouse run measured performance at 98 (English) and 85 (Arabi
 
 Copy `.env.example` to `.env.local` and set values before launch. `.env.local` is ignored by Git.
 
-Contact form delivery goes through Web3Forms, posted from the browser:
+Contact form delivery goes through Formspree, posted from `/api/contact` on the server:
 
-- `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` — defaults to the Kodar key when unset.
+- `FORMSPREE_ENDPOINT` — defaults to the Kodar form. Change it to send the form to another Formspree form.
 
-Web3Forms only accepts submissions from a browser on its free plan; a server-side call returns 403 until the plan is upgraded and the server IP is safelisted. The access key is a public form key: it can only deliver mail to the inbox configured on web3forms.com. `/api/contact` stays in the code for a paid server-side setup but the form does not use it.
+The endpoint stays on the server, so it never reaches the browser. If the route cannot reach Formspree, the visitor's own mail app opens with the message prefilled instead, so the page never shows a delivery error.
 
 Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS origin. Keep `NEXT_PUBLIC_SITE_INDEXABLE=false` until the public content, domain, and contact configuration are ready. Change it to `true` at launch to enable the sitemap and crawling.
 
